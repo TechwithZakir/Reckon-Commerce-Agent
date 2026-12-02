@@ -1,0 +1,35 @@
+[project]
+name = "rai_commerce_agent"
+authors = [
+    { name = "Reckon Technologies" }
+]
+description = "Reckon AI - Commerce Agent: AI commerce agent for shops, a module of Reckon SaaS Platform"
+requires-python = ">=3.11"
+dynamic = ["version"]
+dependencies = []
+
+[build-system]
+requires = ["flit_core >=3.4,<4"]
+build-backend = "flit_core.buildapi"
+
+[tool.bench.frappe-dependencies]
+frappe = ">=16.0.0,<17.0.0"
+erpnext = ">=16.0.0,<17.0.0"
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+extend-exclude = ["docs", "frontend"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "UP", "B"]
+ignore = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["rai_commerce_agent"]
+
+[tool.pytest.ini_options]
+# Plain pytest runs only the unit tests (no Frappe site needed).
+# Integration tests run with: bench --site <site> run-tests --app rai_commerce_agent
+testpaths = ["rai_commerce_agent/tests/unit"]
+python_files = ["test_*.py"]

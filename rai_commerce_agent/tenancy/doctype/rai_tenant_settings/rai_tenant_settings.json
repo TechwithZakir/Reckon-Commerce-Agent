@@ -1,0 +1,140 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "field:company",
+ "creation": "2026-12-02 00:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "company",
+  "plan",
+  "agents_enabled",
+  "autonomy_mode",
+  "shadow_until",
+  "business_hours",
+  "default_language",
+  "persona_name",
+  "price_floor_pct",
+  "owner_phone",
+  "kill_switch"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "set_only_once": 1,
+   "search_index": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "plan",
+   "fieldtype": "Data",
+   "label": "Plan",
+   "read_only": 1,
+   "description": "Set from the platform subscription."
+  },
+  {
+   "fieldname": "agents_enabled",
+   "fieldtype": "Small Text",
+   "label": "Agents Enabled",
+   "description": "One agent key per line."
+  },
+  {
+   "fieldname": "autonomy_mode",
+   "fieldtype": "Select",
+   "label": "Autonomy Mode",
+   "options": "shadow\nassisted\nlive",
+   "default": "shadow",
+   "reqd": 1
+  },
+  {
+   "fieldname": "shadow_until",
+   "fieldtype": "Datetime",
+   "label": "Shadow Until"
+  },
+  {
+   "fieldname": "business_hours",
+   "fieldtype": "Data",
+   "label": "Business Hours",
+   "description": "For example 09:00-20:00."
+  },
+  {
+   "fieldname": "default_language",
+   "fieldtype": "Select",
+   "label": "Default Language",
+   "options": "bn\nen",
+   "default": "bn"
+  },
+  {
+   "fieldname": "persona_name",
+   "fieldtype": "Data",
+   "label": "Persona Name"
+  },
+  {
+   "fieldname": "price_floor_pct",
+   "fieldtype": "Percent",
+   "label": "Price Floor %"
+  },
+  {
+   "fieldname": "owner_phone",
+   "fieldtype": "Data",
+   "label": "Owner Phone",
+   "options": "Phone"
+  },
+  {
+   "fieldname": "kill_switch",
+   "fieldtype": "Check",
+   "label": "Kill Switch",
+   "description": "Stops every outbound action for this company."
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-02 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Tenancy",
+ "name": "RAI Tenant Settings",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  },
+  {
+   "role": "Reckon Vendor Superuser",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  },
+  {
+   "role": "Commerce Agent Admin",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "write": 1
+  },
+  {
+   "role": "Commerce Agent User",
+   "read": 1,
+   "report": 1,
+   "export": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "description": "One per company. kill_switch stops every outbound action."
+}

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reckon AI - Commerce Agent Command Center</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Inter',system-ui,sans-serif;color:#0F1B2D;background:#F3F5F9}
+a{color:#0B6B66}
+</style>
+</helmet>
+<div style="width:1440px;height:980px;display:flex;font-family:'Inter',system-ui,sans-serif;color:#0F1B2D;background:#F3F5F9;overflow:hidden">
+
+<div style="width:232px;flex-shrink:0;background:#0F1B2D;color:#C9D3E1;display:flex;flex-direction:column;gap:4px;padding:20px 12px;box-sizing:border-box;font-size:15px">
+<div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:19px;color:#fff;padding:4px 12px 18px">Reckon AI<div style="font-size:12px;font-weight:500;color:#9FB0C6;margin-top:2px">Commerce Agent</div></div>
+<div style="padding:10px 12px;border-radius:8px;background:#1E2E47;color:#fff;font-weight:600">Command Center</div>
+<a href="AppInbox.dc.html" style="padding:10px 12px;border-radius:8px;color:#C9D3E1;text-decoration:none;display:flex;justify-content:space-between"><span>Inbox</span><span style="background:#C2410C;color:#fff;border-radius:999px;font-size:12px;padding:2px 8px">4</span></a>
+<a href="AppOrders.dc.html" style="padding:10px 12px;border-radius:8px;color:#C9D3E1;text-decoration:none">Orders</a>
+<div style="padding:10px 12px">Catalog</div>
+<div style="padding:10px 12px">Inventory</div>
+<div style="padding:10px 12px">Pricing</div>
+<div style="padding:10px 12px">Customers</div>
+<div style="padding:10px 12px">Campaigns</div>
+<div style="padding:10px 12px">Automations</div>
+<div style="padding:10px 12px">Channels</div>
+<div style="padding:10px 12px">Analytics</div>
+<div style="padding:10px 12px;margin-top:auto">Billing</div>
+<div style="padding:10px 12px">Settings</div>
+</div>
+
+<div style="flex:1;min-width:0;display:flex;flex-direction:column">
+<div style="height:64px;flex-shrink:0;background:#fff;border-bottom:1px solid #DDE3EC;display:flex;align-items:center;justify-content:space-between;padding:0 28px">
+<div style="font-weight:600;font-size:17px">Nusrat Fashion House</div>
+<div style="display:flex;gap:16px;align-items:center;font-size:14px">
+<span style="background:#DDF3F0;color:#08504c;padding:6px 12px;border-radius:999px;font-weight:600">Agents live</span>
+<span style="color:#3A475A">Balance ৳2,340</span>
+<span style="border:1px solid #CBD3DE;border-radius:8px;padding:8px 14px;font-weight:600">Pause all agents</span>
+</div>
+</div>
+
+<div style="flex:1;overflow:hidden;padding:24px 28px;box-sizing:border-box;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;justify-content:space-between;align-items:flex-end">
+<div><div style="font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700">Good morning, Nusrat</div><div style="font-size:15px;color:#4A5668;margin-top:4px">7 things need you. Everything else is handled.</div></div>
+<div style="font-size:14px;color:#4A5668">Today, 30 Nov</div>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px">
+<div style="background:#fff;border:1px solid #DDE3EC;border-radius:14px;padding:18px"><div style="font-size:14px;color:#4A5668">Orders today</div><div style="font-family:'Space Grotesk',sans-serif;font-size:32px;font-weight:700;margin-top:6px">[00]</div><div style="font-size:13px;color:#4A5668;margin-top:2px">taken by agents</div></div>
+<div style="background:#fff;border:1px solid #DDE3EC;border-radius:14px;padding:18px"><div style="font-size:14px;color:#4A5668">Sales today</div><div style="font-family:'Space Grotesk',sans-serif;font-size:32px;font-weight:700;margin-top:6px">৳[0,000]</div><div style="font-size:13px;color:#4A5668;margin-top:2px">paid and COD</div></div>
+<div style="background:#fff;border:1px solid #DDE3EC;border-radius:14px;padding:18px"><div style="font-size:14px;color:#4A5668">Waiting for a human</div><div style="font-family:'Space Grotesk',sans-serif;font-size:32px;font-weight:700;margin-top:6px">4</div><div style="font-size:13px;color:#4A5668;margin-top:2px">conversations in inbox</div></div>
+<div style="background:#fff;border:1px solid #DDE3EC;border-radius:14px;padding:18px"><div style="font-size:14px;color:#4A5668">COD to collect</div><div style="font-family:'Space Grotesk',sans-serif;font-size:32px;font-weight:700;margin-top:6px">৳[0,000]</div><div style="font-size:13px;color:#4A5668;margin-top:2px">with courier</div></div>
+</div>
+
+<div style="display:flex;gap:20px;min-height:0;flex:1">
+<div style="flex:1.6;min-width:0;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:600;font-size:18px">Needs your approval</div><div style="font-size:14px;color:#0B6B66;font-weight:600">Approve all low-risk (3)</div></div>
+
+<div style="background:#fff;border:1px solid #E4C48E;border-radius:14px;padding:16px;display:flex;gap:16px;align-items:center">
+<div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:600;color:#8A4B08;letter-spacing:.04em">ORDER AGENT · RISK CHECK</div><div style="font-size:15px;margin-top:4px">Confirm COD order for a first-time buyer, 1 item, ৳1,450</div></div>
+<span style="background:#0F1B2D;color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;font-weight:600">Approve</span><span style="border:1px solid #CBD3DE;padding:10px 16px;border-radius:8px;font-size:14px;font-weight:600">Reject</span></div>
+
+<div style="background:#fff;border:1px solid #E4C48E;border-radius:14px;padding:16px;display:flex;gap:16px;align-items:center">
+<div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:600;color:#8A4B08;letter-spacing:.04em">INVENTORY AGENT · REORDER</div><div style="font-size:15px;margin-top:4px">Blue Cotton Kurti (M) will run out in about 5 days. Draft purchase order for 40 units?</div></div>
+<span style="background:#0F1B2D;color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;font-weight:600">Review</span><span style="border:1px solid #CBD3DE;padding:10px 16px;border-radius:8px;font-size:14px;font-weight:600">Later</span></div>
+
+<div style="background:#fff;border:1px solid #E4C48E;border-radius:14px;padding:16px;display:flex;gap:16px;align-items:center">
+<div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:600;color:#8A4B08;letter-spacing:.04em">PRICING AGENT · OFFER</div><div style="font-size:15px;margin-top:4px">Offer 10% off slow-moving Printed Orna set. Margin stays above your 20% floor.</div></div>
+<span style="background:#0F1B2D;color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;font-weight:600">Approve</span><span style="border:1px solid #CBD3DE;padding:10px 16px;border-radius:8px;font-size:14px;font-weight:600">Edit</span></div>
+
+<div style="background:#fff;border:1px solid #E4C48E;border-radius:14px;padding:16px;display:flex;gap:16px;align-items:center">
+<div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:600;color:#8A4B08;letter-spacing:.04em">MARKETING AGENT · WIN-BACK</div><div style="font-size:15px;margin-top:4px">Message 38 buyers who have not ordered in 60 days. 36 have opted in; 2 are excluded.</div></div>
+<span style="background:#0F1B2D;color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;font-weight:600">Preview</span><span style="border:1px solid #CBD3DE;padding:10px 16px;border-radius:8px;font-size:14px;font-weight:600">Skip</span></div>
+
+<div style="background:#fff;border:1px solid #E4C48E;border-radius:14px;padding:16px;display:flex;gap:16px;align-items:center">
+<div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:600;color:#8A4B08;letter-spacing:.04em">FINANCE AGENT · COD</div><div style="font-size:15px;margin-top:4px">Courier remittance is ৳120 short of 9 delivered orders. Review the difference.</div></div>
+<span style="background:#0F1B2D;color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;font-weight:600">Review</span><span style="border:1px solid #CBD3DE;padding:10px 16px;border-radius:8px;font-size:14px;font-weight:600">Later</span></div>
+</div>
+
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:12px">
+<div style="font-weight:600;font-size:18px">What the agents did</div>
+<div style="background:#fff;border:1px solid #DDE3EC;border-radius:14px;padding:6px 18px;display:flex;flex-direction:column;font-size:14px;line-height:1.45">
+<div style="padding:12px 0;border-bottom:1px solid #EEF1F6"><b>Sales</b> answered 42 customers and took 9 orders</div>
+<div style="padding:12px 0;border-bottom:1px solid #EEF1F6"><b>Order ops</b> booked 7 parcels and sent tracking</div>
+<div style="padding:12px 0;border-bottom:1px solid #EEF1F6"><b>Catalog</b> drafted 12 listings from photos for review</div>
+<div style="padding:12px 0;border-bottom:1px solid #EEF1F6"><b>Finance</b> matched 14 payments to orders</div>
+<div style="padding:12px 0"><b>Sales</b> handed 4 chats to you: refund, custom size, two angry</div>
+</div>
+<div style="background:#DDF3F0;border-radius:14px;padding:16px;font-size:14px;line-height:1.5"><b style="color:#08504c">Digest</b><br>Two products drive most of today's chats. Stock for one runs low this week.</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":980}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reckon AI - Commerce Agent orders</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Inter',system-ui,sans-serif;color:#0F1B2D;background:#F3F5F9}
+a{color:#0B6B66}
+</style>
+</helmet>
+<div style="width:1440px;height:860px;display:flex;font-family:'Inter',system-ui,sans-serif;color:#0F1B2D;background:#F3F5F9;overflow:hidden">
+
+<div style="width:232px;flex-shrink:0;background:#0F1B2D;color:#C9D3E1;display:flex;flex-direction:column;gap:4px;padding:20px 12px;box-sizing:border-box;font-size:15px">
+<div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:19px;color:#fff;padding:4px 12px 18px">Reckon AI<div style="font-size:12px;font-weight:500;color:#9FB0C6;margin-top:2px">Commerce Agent</div></div>
+<a href="AppCommand.dc.html" style="padding:10px 12px;border-radius:8px;color:#C9D3E1;text-decoration:none">Command Center</a>
+<a href="AppInbox.dc.html" style="padding:10px 12px;border-radius:8px;color:#C9D3E1;text-decoration:none">Inbox</a>
+<div style="padding:10px 12px;border-radius:8px;background:#1E2E47;color:#fff;font-weight:600">Orders</div>
+<div style="padding:10px 12px">Catalog</div>
+<div style="padding:10px 12px">Inventory</div>
+<div style="padding:10px 12px">Customers</div>
+<div style="padding:10px 12px">Campaigns</div>
+<div style="padding:10px 12px;margin-top:auto">Settings</div>
+</div>
+
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;padding:24px 28px;box-sizing:border-box;gap:18px">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<div style="font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700">Orders</div>
+<span style="background:#0F1B2D;color:#fff;padding:12px 20px;border-radius:10px;font-size:15px;font-weight:600">New order</span>
+</div>
+
+<div style="display:flex;gap:8px;font-size:14px;font-weight:600;flex-wrap:wrap">
+<span style="background:#0F1B2D;color:#fff;padding:9px 16px;border-radius:999px">Needs review · 3</span>
+<span style="border:1px solid #CBD3DE;background:#fff;padding:9px 16px;border-radius:999px">To pack · 8</span>
+<span style="border:1px solid #CBD3DE;background:#fff;padding:9px 16px;border-radius:999px">With courier · 14</span>
+<span style="border:1px solid #CBD3DE;background:#fff;padding:9px 16px;border-radius:999px">Delivered</span>
+<span style="border:1px solid #CBD3DE;background:#fff;padding:9px 16px;border-radius:999px">Returns</span>
+</div>
+
+<div style="display:flex;gap:20px;flex:1;min-height:0">
+<div style="flex:1.7;min-width:0;background:#fff;border:1px solid #DDE3EC;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;font-size:14px">
+<div style="display:grid;grid-template-columns:110px 1.4fr 1.3fr 90px 130px;gap:12px;padding:14px 18px;background:#F7F8FA;border-bottom:1px solid #E4E9F0;font-weight:600;color:#3A475A"><span>Order</span><span>Customer</span><span>Items</span><span>Total</span><span>Status</span></div>
+<div style="display:grid;grid-template-columns:110px 1.4fr 1.3fr 90px 130px;gap:12px;padding:16px 18px;border-bottom:1px solid #EEF1F6;background:#EEF6F5;align-items:center"><span style="font-weight:600">SO-0418</span><span>Nusrat J. · WhatsApp</span><span>Blue Cotton Kurti M</span><span>৳1,450</span><span style="color:#8A4B08;font-weight:600">Risk check</span></div>
+<div style="display:grid;grid-template-columns:110px 1.4fr 1.3fr 90px 130px;gap:12px;padding:16px 18px;border-bottom:1px solid #EEF1F6;align-items:center"><span style="font-weight:600">SO-0417</span><span>Imran S. · Messenger</span><span>2 items</span><span>৳3,200</span><span style="color:#8A4B08;font-weight:600">Risk check</span></div>
+<div style="display:grid;grid-template-columns:110px 1.4fr 1.3fr 90px 130px;gap:12px;padding:16px 18px;border-bottom:1px solid #EEF1F6;align-items:center"><span style="font-weight:600">SO-0416</span><span>Mitu R. · Instagram</span><span>Printed Orna set</span><span>৳980</span><span style="color:#8A4B08;font-weight:600">Address unclear</span></div>
+<div style="display:grid;grid-template-columns:110px 1.4fr 1.3fr 90px 130px;gap:12px;padding:16px 18px;border-bottom:1px solid #EEF1F6;align-items:center"><span style="font-weight:600">SO-0415</span><span>Habib M. · WhatsApp</span><span>3 items</span><span>৳4,150</span><span style="color:#08504c;font-weight:600">To pack</span></div>
+<div style="display:grid;grid-template-columns:110px 1.4fr 1.3fr 90px 130px;gap:12px;padding:16px 18px;border-bottom:1px solid #EEF1F6;align-items:center"><span style="font-weight:600">SO-0414</span><span>Rina B. · WhatsApp</span><span>Silk scarf</span><span>৳1,200</span><span style="color:#3A475A;font-weight:600">With courier</span></div>
+<div style="display:grid;grid-template-columns:110px 1.4fr 1.3fr 90px 130px;gap:12px;padding:16px 18px;align-items:center"><span style="font-weight:600">SO-0413</span><span>Shafi A. · Messenger</span><span>Cotton Panjabi L</span><span>৳1,850</span><span style="color:#3A475A;font-weight:600">With courier</span></div>
+</div>
+
+<div style="flex:1;min-width:0;background:#fff;border:1px solid #DDE3EC;border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:14px;font-size:14px">
+<div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:600;font-size:18px">SO-0418</div><span style="background:#FFF7E8;color:#8A4B08;font-weight:600;padding:5px 10px;border-radius:999px;font-size:13px">Risk check</span></div>
+<div style="display:flex;flex-direction:column;gap:4px"><span style="color:#4A5668">Customer</span><span style="font-weight:600">Nusrat J., +880 1XXX-XXXXXX</span></div>
+<div style="display:flex;flex-direction:column;gap:4px"><span style="color:#4A5668">Deliver to</span><span style="font-weight:600">House 12, Road 5, Dhanmondi, Dhaka</span></div>
+<div style="display:flex;justify-content:space-between;border-top:1px solid #EEF1F6;padding-top:12px"><span>Blue Cotton Kurti (M) × 1</span><span style="font-weight:600">৳1,450</span></div>
+<div style="display:flex;justify-content:space-between"><span style="color:#4A5668">Delivery (Dhaka)</span><span>৳60</span></div>
+<div style="display:flex;justify-content:space-between;font-weight:600;font-size:16px"><span>Cash on delivery</span><span>৳1,510</span></div>
+<div style="background:#FFF7E8;border:1px solid #E4C48E;border-radius:10px;padding:12px;line-height:1.5;color:#6B3C07"><b>Why review:</b> first order from this number and COD. Suggested: confirm by call.</div>
+<div style="display:flex;gap:10px;margin-top:auto"><span style="flex:1;background:#0F1B2D;color:#fff;padding:13px;border-radius:10px;text-align:center;font-weight:600">Approve and book courier</span><span style="border:1px solid #CBD3DE;padding:13px 18px;border-radius:10px;font-weight:600">Cancel</span></div>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":860}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

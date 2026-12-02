@@ -1,0 +1,33 @@
+from rai_commerce_agent.constants import (
+    CHANNEL_CONNECTION,
+    TENANT_DOCTYPES,
+    TENANT_PERMISSION,
+    TENANT_QUERY,
+    TENANT_SETTINGS,
+)
+
+app_name = "rai_commerce_agent"
+app_title = "Reckon AI - Commerce Agent"
+app_publisher = "Reckon Technologies"
+app_description = "AI commerce agent for shops, a module of Reckon SaaS Platform"
+app_email = ""
+app_license = "Proprietary"
+
+# The platform owns tenant sign-up, plans and subscription; we never create tenants.
+required_apps = ["frappe", "erpnext", "reckon_saas_platform"]
+
+after_install = "rai_commerce_agent.install.after_install"
+after_migrate = "rai_commerce_agent.install.after_migrate"
+
+# Registers this app as a SaaS module on Reckon SaaS Platform.
+reckon_saas_modules = ["rai_commerce_agent.saas_module.get_module_definition"]
+
+# Isolation: every tenant DocType gets the platform's row filter and record permission.
+permission_query_conditions = {doctype: TENANT_QUERY for doctype in TENANT_DOCTYPES}
+has_permission = {doctype: TENANT_PERMISSION for doctype in TENANT_DOCTYPES}
+
+_VALIDATE = "rai_commerce_agent.tenancy.scope.validate_company_document"
+doc_events = {
+    TENANT_SETTINGS: {"validate": _VALIDATE},
+    CHANNEL_CONNECTION: {"validate": _VALIDATE},
+}

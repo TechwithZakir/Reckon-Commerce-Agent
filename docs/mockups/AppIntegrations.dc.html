@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reckon AI - Commerce Agent integrations</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Inter',system-ui,sans-serif;color:#0F1B2D;background:#F3F5F9}
+a{color:#0B6B66}
+</style>
+</helmet>
+<div style="width:1440px;height:860px;display:flex;font-family:'Inter',system-ui,sans-serif;color:#0F1B2D;background:#F3F5F9;overflow:hidden">
+
+<div style="width:232px;flex-shrink:0;background:#0F1B2D;color:#C9D3E1;display:flex;flex-direction:column;gap:4px;padding:20px 12px;box-sizing:border-box;font-size:15px">
+<div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:19px;color:#fff;padding:4px 12px 18px">Reckon AI<div style="font-size:12px;font-weight:500;color:#9FB0C6;margin-top:2px">Commerce Agent</div></div>
+<a href="AppCommand.dc.html" style="padding:10px 12px;border-radius:8px;color:#C9D3E1;text-decoration:none">Command Center</a>
+<a href="AppInbox.dc.html" style="padding:10px 12px;border-radius:8px;color:#C9D3E1;text-decoration:none">Inbox</a>
+<a href="AppOrders.dc.html" style="padding:10px 12px;border-radius:8px;color:#C9D3E1;text-decoration:none">Orders</a>
+<div style="padding:10px 12px">Catalog</div>
+<div style="padding:10px 12px">Customers</div>
+<div style="padding:10px 12px;margin-top:auto;background:#1E2E47;color:#fff;font-weight:600;border-radius:8px">Settings</div>
+</div>
+
+<div style="width:220px;flex-shrink:0;background:#fff;border-right:1px solid #DDE3EC;padding:24px 12px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px;font-size:15px">
+<div style="font-weight:600;font-size:17px;padding:0 12px 12px">Settings</div>
+<div style="padding:10px 12px;color:#3A475A">Business</div>
+<div style="padding:10px 12px;color:#3A475A">Channels</div>
+<div style="padding:10px 12px;border-radius:8px;background:#EEF6F5;color:#08504c;font-weight:600">Integrations</div>
+<div style="padding:10px 12px;color:#3A475A">Agents and approvals</div>
+<div style="padding:10px 12px;color:#3A475A">Team</div>
+<div style="padding:10px 12px;color:#3A475A">Billing</div>
+</div>
+
+<div style="flex:1;min-width:0;padding:28px 32px;box-sizing:border-box;display:flex;flex-direction:column;gap:22px;overflow:hidden">
+<div><div style="font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700">Integrations</div><div style="font-size:15px;color:#4A5668;margin-top:4px">Connect your store, your couriers and your own systems.</div></div>
+
+<div style="display:flex;flex-direction:column;gap:12px">
+<div style="font-weight:600;font-size:17px">Your store</div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px">
+<div style="background:#fff;border:1px solid #DDE3EC;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between;align-items:center"><b>ERPNext</b><span style="background:#DDF3F0;color:#08504c;font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px">Connected</span></div><div style="font-size:13px;color:#4A5668">System of record. Last sync 2 min ago.</div></div>
+<div style="background:#fff;border:1px solid #DDE3EC;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between;align-items:center"><b>Shopify</b><span style="background:#EEF1F6;color:#3A475A;font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px">Not connected</span></div><div style="font-size:13px;color:#4A5668">Products, stock and orders both ways.</div><span style="align-self:flex-start;border:1px solid #0F1B2D;border-radius:8px;padding:9px 14px;font-size:14px;font-weight:600">Connect</span></div>
+<div style="background:#fff;border:1px solid #DDE3EC;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between;align-items:center"><b>WooCommerce</b><span style="background:#EEF1F6;color:#3A475A;font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px">Not connected</span></div><div style="font-size:13px;color:#4A5668">Products, stock and orders both ways.</div><span style="align-self:flex-start;border:1px solid #0F1B2D;border-radius:8px;padding:9px 14px;font-size:14px;font-weight:600">Connect</span></div>
+</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:600;font-size:17px">Couriers</div><span style="font-size:14px;color:#0B6B66;font-weight:600">Booking rule: cheapest in area</span></div>
+<div style="background:#fff;border:1px solid #DDE3EC;border-radius:14px;overflow:hidden;font-size:14px">
+<div style="display:grid;grid-template-columns:1.2fr 1fr 1fr 1.2fr 120px;gap:12px;padding:12px 18px;background:#F7F8FA;font-weight:600;color:#3A475A;border-bottom:1px solid #E4E9F0"><span>Courier</span><span>Status</span><span>Updates by</span><span>Parcels this week</span><span></span></div>
+<div style="display:grid;grid-template-columns:1.2fr 1fr 1fr 1.2fr 120px;gap:12px;padding:14px 18px;border-bottom:1px solid #EEF1F6;align-items:center"><b>Pathao Courier</b><span style="color:#08504c;font-weight:600">Connected</span><span>Webhook</span><span>[00] booked, [00] delivered</span><span style="color:#0B6B66;font-weight:600">Manage</span></div>
+<div style="display:grid;grid-template-columns:1.2fr 1fr 1fr 1.2fr 120px;gap:12px;padding:14px 18px;border-bottom:1px solid #EEF1F6;align-items:center"><b>Steadfast</b><span style="color:#08504c;font-weight:600">Connected</span><span>Polling every 15 min</span><span>[00] booked, [00] delivered</span><span style="color:#0B6B66;font-weight:600">Manage</span></div>
+<div style="display:grid;grid-template-columns:1.2fr 1fr 1fr 1.2fr 120px;gap:12px;padding:14px 18px;border-bottom:1px solid #EEF1F6;align-items:center"><b>RedX</b><span style="color:#4A5668">Not connected</span><span>Webhook</span><span>-</span><span style="color:#0B6B66;font-weight:600">Connect</span></div>
+<div style="display:grid;grid-template-columns:1.2fr 1fr 1fr 1.2fr 120px;gap:12px;padding:14px 18px;border-bottom:1px solid #EEF1F6;align-items:center"><b>eCourier</b><span style="color:#4A5668">Not connected</span><span>To confirm</span><span>-</span><span style="color:#0B6B66;font-weight:600">Connect</span></div>
+<div style="display:grid;grid-template-columns:1.2fr 1fr 1fr 1.2fr 120px;gap:12px;padding:14px 18px;align-items:center"><b>Paperfly</b><span style="color:#4A5668">Not connected</span><span>To confirm</span><span>-</span><span style="color:#0B6B66;font-weight:600">Connect</span></div>
+</div>
+</div>
+
+<div style="display:flex;gap:16px">
+<div style="flex:1;min-width:0;background:#fff;border:1px solid #DDE3EC;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px;font-size:14px"><b style="font-size:16px">API keys</b><div style="color:#4A5668">Read orders, customers and tracking from your own website.</div><div style="display:flex;justify-content:space-between;border:1px solid #E4E9F0;border-radius:8px;padding:10px 12px"><span style="font-family:ui-monospace,monospace">cp_live_••••••••3f9a</span><span style="color:#4A5668">orders:read, tracking:read</span></div></div>
+<div style="flex:1;min-width:0;background:#fff;border:1px solid #DDE3EC;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px;font-size:14px"><b style="font-size:16px">Webhooks</b><div style="color:#4A5668">Get order and parcel events at your own address, signed.</div><div style="display:flex;justify-content:space-between;border:1px solid #E4E9F0;border-radius:8px;padding:10px 12px"><span>https://yourshop.example/hooks</span><span style="color:#08504c;font-weight:600">Healthy</span></div></div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":860}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

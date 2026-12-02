@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reckon AI - Commerce Agent routing and seats</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Inter',system-ui,sans-serif;color:#0F1B2D;background:#F3F5F9}
+</style>
+</helmet>
+<div style="width:1440px;height:900px;display:flex;flex-direction:column;background:#fff;overflow:hidden;font-family:'Inter',system-ui,sans-serif">
+<div style="height:48px;flex-shrink:0;background:#fff;border-bottom:1px solid #D1D8E0;display:flex;align-items:center;gap:16px;padding:0 20px;font-size:14px">
+<div style="width:26px;height:26px;border-radius:6px;background:#0B6B66;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif">R</div>
+<div style="flex:1;max-width:420px;background:#F1F4F8;border-radius:8px;padding:8px 12px;color:#5B6778">Search or type a command (Ctrl + G)</div>
+<div style="margin-left:auto;display:flex;gap:18px;align-items:center;color:#3A475A"><span>Reckon SaaS · Noor Fashion House</span><span style="background:#E6F1F0;color:#08504c;border-radius:999px;padding:4px 10px;font-weight:600">Growth plan</span><span style="width:28px;height:28px;border-radius:50%;background:#C9D3E1;display:inline-block"></span></div>
+</div>
+<div style="height:36px;flex-shrink:0;background:#F9FAFB;border-bottom:1px solid #E4E9F0;display:flex;align-items:center;padding:0 20px;font-size:13px;color:#5B6778">Home / Reckon AI - Commerce Agent / Routing</div>
+<div style="flex:1;display:flex;min-height:0">
+<div style="width:220px;flex-shrink:0;background:#F9FAFB;border-right:1px solid #E4E9F0;padding:16px 10px;display:flex;flex-direction:column;gap:2px;font-size:14px;box-sizing:border-box"><div style="font-size:11px;font-weight:600;letter-spacing:.06em;color:#7B8696;padding:6px 10px">WORKSPACES</div><div style="padding:8px 10px;border-radius:8px;color:#3A475A">Home</div><div style="padding:8px 10px;border-radius:8px;color:#3A475A">Reckon AI</div><div style="padding:8px 10px;border-radius:8px;color:#3A475A">Inbox</div><div style="padding:8px 10px;border-radius:8px;color:#3A475A">Orders</div><div style="padding:8px 10px;border-radius:8px;color:#3A475A">Couriers</div><div style="padding:8px 10px;border-radius:8px;color:#3A475A">Catalog</div><div style="padding:8px 10px;border-radius:8px;color:#3A475A">Customers</div><div style="padding:8px 10px;border-radius:8px;background:#E6F1F0;color:#08504c;font-weight:600">Routing</div><div style="padding:8px 10px;border-radius:8px;color:#3A475A">Calls</div><div style="padding:8px 10px;border-radius:8px;color:#3A475A">Billing</div><div style="padding:8px 10px;border-radius:8px;color:#3A475A">Settings</div></div>
+<div style="flex:1;padding:22px 28px;display:flex;flex-direction:column;gap:18px;min-width:0">
+<div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:22px;font-weight:700;font-family:'Space Grotesk',sans-serif">Routing and agent seats</div><span style="background:#0F1B2D;color:#fff;border-radius:8px;padding:9px 14px;font-size:14px;font-weight:600">Save</span></div>
+<div style="display:flex;gap:20px;min-height:0">
+<div style="flex:1.2;display:flex;flex-direction:column;gap:14px">
+<div style="font-size:15px;font-weight:600">Routing rules</div>
+<div style="border:1px solid #E4E9F0;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px;font-size:14px">
+<div style="display:flex;justify-content:space-between"><span style="font-weight:600">WhatsApp and Messenger chats</span><span style="background:#E6F1F0;color:#08504c;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600">Round robin</span></div>
+<div style="color:#5B6778;font-size:13px">Business hours 10:00 to 22:00 · first response within 10 min · fallback: AI agent</div></div>
+<div style="border:1px solid #E4E9F0;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px;font-size:14px">
+<div style="display:flex;justify-content:space-between"><span style="font-weight:600">Instagram and comments</span><span style="background:#E8EEFB;color:#2447A3;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600">Least busy</span></div>
+<div style="color:#5B6778;font-size:13px">Business hours 10:00 to 22:00 · first response within 30 min · fallback: owner alert</div></div>
+<div style="border:1px solid #E4E9F0;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px;font-size:14px">
+<div style="display:flex;justify-content:space-between"><span style="font-weight:600">WhatsApp calls</span><span style="background:#FFF3D6;color:#8A5B00;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600">Skill based</span></div>
+<div style="color:#5B6778;font-size:13px">Agents with the Calls skill · ring 20 seconds each · fallback: missed-call follow-up task</div></div>
+<div style="border:1px dashed #CBD3DE;border-radius:12px;padding:14px;text-align:center;color:#0B6B66;font-weight:600;font-size:14px">Add routing rule</div>
+<div style="font-size:15px;font-weight:600;margin-top:6px">Risk policy</div>
+<div style="border:1px solid #E4E9F0;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px;font-size:14px">
+<div style="display:flex;justify-content:space-between"><span>Medium risk</span><span style="font-weight:600">Show warning to agent</span></div>
+<div style="display:flex;justify-content:space-between"><span>High risk, cash on delivery</span><span style="font-weight:600">Ask for advance, then hand to agent</span></div>
+<div style="display:flex;justify-content:space-between"><span>Advance amount</span><span style="font-weight:600">৳1,000 via bKash or Nagad</span></div></div>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:14px">
+<div style="font-size:15px;font-weight:600">Agent seats</div>
+<div style="border:1px solid #E4E9F0;border-radius:12px;overflow:hidden;font-size:14px">
+<div style="display:flex;background:#F9FAFB;padding:10px 14px;font-weight:600;color:#5B6778;font-size:13px"><span style="flex:1">Agent</span><span style="width:90px">Status</span><span style="width:110px">Open chats</span><span style="width:80px">Skills</span></div>
+<div style="display:flex;align-items:center;padding:12px 14px;border-top:1px solid #EEF1F6"><span style="flex:1;font-weight:600">Nadia Akter</span><span style="width:90px"><span style="background:#E3F4E8;color:#1B6B3A;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600">Online</span></span><span style="width:110px">4 of 8</span><span style="width:80px;color:#5B6778">Chat</span></div>
+<div style="display:flex;align-items:center;padding:12px 14px;border-top:1px solid #EEF1F6"><span style="flex:1;font-weight:600">Imran Hossain</span><span style="width:90px"><span style="background:#E3F4E8;color:#1B6B3A;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600">Online</span></span><span style="width:110px">2 of 8</span><span style="width:80px;color:#5B6778">Chat, Calls</span></div>
+<div style="display:flex;align-items:center;padding:12px 14px;border-top:1px solid #EEF1F6"><span style="flex:1;font-weight:600">Shoma Begum</span><span style="width:90px"><span style="background:#FFF3D6;color:#8A5B00;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600">Away</span></span><span style="width:110px">0 of 8</span><span style="width:80px;color:#5B6778">Chat</span></div>
+<div style="display:flex;align-items:center;padding:12px 14px;border-top:1px solid #EEF1F6"><span style="flex:1;font-weight:600">Rafiq Islam</span><span style="width:90px"><span style="background:#EEF1F6;color:#4A5668;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600">Offline</span></span><span style="width:110px">0 of 8</span><span style="width:80px;color:#5B6778">Calls</span></div>
+</div>
+<div style="font-size:15px;font-weight:600;margin-top:6px">Next in turn</div>
+<div style="border:1px solid #E4E9F0;border-radius:12px;padding:16px;font-size:14px;display:flex;flex-direction:column;gap:6px"><span>Round robin pointer: <b>Imran Hossain</b></span><span style="color:#5B6778;font-size:13px">Shoma is skipped while away. Last 10 assignments are shown in the timeline.</span></div>
+</div></div></div></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
