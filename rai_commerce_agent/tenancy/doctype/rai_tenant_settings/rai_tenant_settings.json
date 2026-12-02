@@ -16,6 +16,7 @@
   "persona_name",
   "price_floor_pct",
   "owner_phone",
+  "daily_ai_budget_micro",
   "kill_switch"
  ],
  "fields": [
@@ -89,6 +90,12 @@
    "fieldtype": "Check",
    "label": "Kill Switch",
    "description": "Stops every outbound action for this company."
+  },
+  {
+   "fieldname": "daily_ai_budget_micro",
+   "fieldtype": "Long Int",
+   "label": "Daily AI Budget (micro-units)",
+   "description": "Empty uses the platform default."
   }
  ],
  "index_web_pages_for_search": 0,

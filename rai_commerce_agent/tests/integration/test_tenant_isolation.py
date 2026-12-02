@@ -87,7 +87,9 @@ class TestTenantIsolation(IntegrationTestCase):
             for doctype in (CHANNEL_CONNECTION, TENANT_SETTINGS):
                 for name in frappe.get_all(doctype, filters={"company": spec["company"]}, pluck="name"):
                     frappe.delete_doc(doctype, name, force=True, ignore_permissions=True)
-            for name in frappe.get_all("Tenant User Assignment", filters={"user": spec["user"]}, pluck="name"):
+            for name in frappe.get_all(
+                "Tenant User Assignment", filters={"user": spec["user"]}, pluck="name"
+            ):
                 frappe.delete_doc("Tenant User Assignment", name, force=True, ignore_permissions=True)
             if frappe.db.exists("User", spec["user"]):
                 frappe.delete_doc("User", spec["user"], force=True, ignore_permissions=True)
@@ -110,7 +112,9 @@ class TestTenantIsolation(IntegrationTestCase):
 
     def test_report_view_shows_only_own_company(self):
         frappe.set_user(self.a["user"])
-        frappe.form_dict.update({"doctype": TENANT_SETTINGS, "fields": json.dumps(["`tabRAI Tenant Settings`.`company`"])})
+        frappe.form_dict.update(
+            {"doctype": TENANT_SETTINGS, "fields": json.dumps(["`tabRAI Tenant Settings`.`company`"])}
+        )
         try:
             from frappe.desk.reportview import get
 
@@ -135,7 +139,9 @@ class TestTenantIsolation(IntegrationTestCase):
         frappe.set_user(self.a["user"])
         with self.assertRaises(frappe.PermissionError):
             frappe.client.set_value(TENANT_SETTINGS, self.b["company"], "persona_name", "hijacked")
-        self.assertNotEqual(frappe.db.get_value(TENANT_SETTINGS, self.b["company"], "persona_name"), "hijacked")
+        self.assertNotEqual(
+            frappe.db.get_value(TENANT_SETTINGS, self.b["company"], "persona_name"), "hijacked"
+        )
 
     def test_cannot_delete_other_tenant_record(self):
         frappe.set_user(self.a["user"])

@@ -1,0 +1,22 @@
+{
+  "object": "whatsapp_business_account",
+  "entry": [
+    {
+      "id": "SYNTHETIC-WABA-1",
+      "changes": [
+        {
+          "field": "messages",
+          "value": {
+            "messaging_product": "whatsapp",
+            "metadata": {"display_phone_number": "15550000001", "phone_number_id": "SYNTHETIC-PHONE-1"},
+            "contacts": [{"profile": {"name": "Test Customer"}, "wa_id": "15550000002"}],
+            "messages": [
+              {"from": "15550000002", "id": "wamid.SYNTHETIC1", "timestamp": "1700000000",
+               "type": "text", "text": {"body": "Do you have this in blue?"}}
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

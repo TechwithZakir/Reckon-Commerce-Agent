@@ -1,10 +1,4 @@
-from rai_commerce_agent.constants import (
-    CHANNEL_CONNECTION,
-    TENANT_DOCTYPES,
-    TENANT_PERMISSION,
-    TENANT_QUERY,
-    TENANT_SETTINGS,
-)
+from rai_commerce_agent.constants import TENANT_DOCTYPES, TENANT_PERMISSION, TENANT_QUERY
 
 app_name = "rai_commerce_agent"
 app_title = "Reckon AI - Commerce Agent"
@@ -14,7 +8,7 @@ app_email = ""
 app_license = "Proprietary"
 
 # The platform owns tenant sign-up, plans and subscription; we never create tenants.
-required_apps = ["frappe", "erpnext", "reckon_saas_platform"]
+required_apps = ["frappe", "erpnext", "reckon_saas_platform", "crm"]
 
 after_install = "rai_commerce_agent.install.after_install"
 after_migrate = "rai_commerce_agent.install.after_migrate"
@@ -27,7 +21,4 @@ permission_query_conditions = {doctype: TENANT_QUERY for doctype in TENANT_DOCTY
 has_permission = {doctype: TENANT_PERMISSION for doctype in TENANT_DOCTYPES}
 
 _VALIDATE = "rai_commerce_agent.tenancy.scope.validate_company_document"
-doc_events = {
-    TENANT_SETTINGS: {"validate": _VALIDATE},
-    CHANNEL_CONNECTION: {"validate": _VALIDATE},
-}
+doc_events = {doctype: {"validate": _VALIDATE} for doctype in TENANT_DOCTYPES}

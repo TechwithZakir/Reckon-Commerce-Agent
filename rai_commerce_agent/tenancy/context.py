@@ -76,6 +76,17 @@ def tenant_job(fn: Callable) -> Callable:
     return wrapper
 
 
+def queue_name() -> str:
+    """The queue for this app's background jobs.
+
+    A custom queue needs its own worker in the bench. Until the owner adds one and sets the site
+    config key ``rai_commerce_agent_queue_ready``, jobs go to the standard ``long`` queue so they run.
+    """
+    from rai_commerce_agent.constants import QUEUE_FALLBACK, QUEUE_NAME
+
+    return QUEUE_NAME if frappe.conf.get("rai_commerce_agent_queue_ready") else QUEUE_FALLBACK
+
+
 def enqueue_for_tenant(method: str, company: str, **kwargs):
     """``frappe.enqueue`` that always carries the company. ``method`` should be a ``tenant_job``."""
     if not company:

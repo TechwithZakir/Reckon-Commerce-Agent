@@ -15,7 +15,6 @@ CHANNEL_CONNECTION = "RAI Channel Connection"
 
 # DocTypes tenants may open. Each needs the permission_query_conditions and
 # has_permission pair (reckon_saas_platform.tenant_audit checks this).
-TENANT_DOCTYPES = (TENANT_SETTINGS, CHANNEL_CONNECTION)
 
 AUTONOMY_MODES = ("shadow", "assisted", "live")
 CHANNELS = ("whatsapp", "messenger", "instagram", "web")
@@ -24,3 +23,17 @@ CONNECTION_STATUSES = ("pending", "connected", "error", "disconnected")
 # The platform's tenant helpers: row filter and single-record permission.
 TENANT_QUERY = "reckon_saas_platform.tenant_security.get_tenant_owned_query"
 TENANT_PERMISSION = "reckon_saas_platform.tenant_security.has_tenant_owned_permission"
+
+# Phase 0.3
+CUSTOMER_PROFILE = "RAI Customer Profile"
+CONVERSATION = "RAI Conversation"
+MESSAGE = "RAI Message"
+AGENT_RUN = "RAI Agent Run"
+PLATFORM_SETTINGS = "RAI Platform Settings"  # vendor-only single, no company, not a tenant DocType
+
+# One queue for every background job of this app. Falls back to "long" until the bench has a worker
+# for it (see docs/open-questions.md); change only here.
+QUEUE_NAME = "rai_commerce_agent"
+QUEUE_FALLBACK = "long"
+
+TENANT_DOCTYPES = (TENANT_SETTINGS, CHANNEL_CONNECTION, CUSTOMER_PROFILE, CONVERSATION, MESSAGE, AGENT_RUN)

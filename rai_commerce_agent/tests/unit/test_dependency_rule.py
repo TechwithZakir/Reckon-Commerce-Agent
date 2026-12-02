@@ -91,4 +91,8 @@ def test_checker_flags_commerce_importing_agents():
 
 
 def test_checker_allows_channels_importing_agents_and_commerce():
-    assert not violations("channels", (), "from rai_commerce_agent.agents import runtime\nfrom rai_commerce_agent.commerce import orders")
+    assert not violations(
+        "channels",
+        (),
+        "from rai_commerce_agent.agents import runtime\nfrom rai_commerce_agent.commerce import orders",
+    )
