@@ -19,6 +19,9 @@
   "daily_ai_budget_micro",
   "selling_price_list",
   "stock_buffer",
+  "return_policy",
+  "delivery_policy",
+  "payment_policy",
   "kill_switch"
  ],
  "fields": [
@@ -112,6 +115,24 @@
    "label": "Stock Safety Buffer",
    "default": "0",
    "description": "Units kept back from what the agent may promise."
+  },
+  {
+   "fieldname": "return_policy",
+   "fieldtype": "Small Text",
+   "label": "Return Policy",
+   "description": "Approved text the agent may quote. Empty means it hands over instead of answering."
+  },
+  {
+   "fieldname": "delivery_policy",
+   "fieldtype": "Small Text",
+   "label": "Delivery Policy",
+   "description": "Approved text the agent may quote. Empty means it hands over instead of answering."
+  },
+  {
+   "fieldname": "payment_policy",
+   "fieldtype": "Small Text",
+   "label": "Payment Policy",
+   "description": "Approved text the agent may quote. Empty means it hands over instead of answering."
   }
  ],
  "index_web_pages_for_search": 0,

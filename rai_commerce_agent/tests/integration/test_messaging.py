@@ -70,7 +70,7 @@ class TestMessaging(IntegrationTestCase):
     def tearDownClass(cls):
         frappe.set_user("Administrator")
         for spec in TENANTS.values():
-            for doctype in (*MESSAGING_DOCTYPES, CHANNEL_CONNECTION, TENANT_SETTINGS):
+            for doctype in (*MESSAGING_DOCTYPES, CHANNEL_CONNECTION, "RAI Agent Policy", TENANT_SETTINGS):
                 for name in frappe.get_all(doctype, filters={"company": spec["company"]}, pluck="name"):
                     frappe.delete_doc(doctype, name, force=True, ignore_permissions=True)
             for name in frappe.get_all(

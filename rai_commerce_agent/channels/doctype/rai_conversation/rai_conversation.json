@@ -17,7 +17,8 @@
   "topic",
   "summary",
   "handover_reason",
-  "shadow"
+  "shadow",
+  "locked_until"
  ],
  "fields": [
   {
@@ -99,6 +100,13 @@
    "fieldtype": "Check",
    "label": "Shadow",
    "description": "Drafts are stored for the owner, nothing is sent."
+  },
+  {
+   "fieldname": "locked_until",
+   "fieldtype": "Datetime",
+   "label": "Locked Until",
+   "read_only": 1,
+   "description": "A running agent turn holds this lock; it expires so a crashed worker cannot block a customer."
   }
  ],
  "index_web_pages_for_search": 0,

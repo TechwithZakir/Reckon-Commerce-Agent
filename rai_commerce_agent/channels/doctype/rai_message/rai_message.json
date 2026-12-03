@@ -76,7 +76,7 @@
    "fieldname": "status",
    "fieldtype": "Select",
    "label": "Status",
-   "options": "received\nqueued\nsent\ndelivered\nread\nfailed",
+   "options": "received\nqueued\ndraft\nsent\ndelivered\nread\nfailed",
    "default": "received",
    "in_list_view": 1
   },

@@ -41,6 +41,11 @@ except ImportError:
         info=lambda *x, **y: None, warning=lambda *x, **y: None, error=lambda *x, **y: None
     )
     fake.log_error = lambda *a, **k: None
+
+    def _throw(msg, exc=None):
+        raise (exc or ValidationError)(msg)
+
+    fake.throw = _throw
     fake.local = types.SimpleNamespace()
     fake.session = types.SimpleNamespace(user="Guest")
     fake.db = types.SimpleNamespace(exists=lambda doctype, name=None: True)
