@@ -31,6 +31,13 @@ class TestCatalog(IntegrationTestCase):
         for spec in TENANTS.values():
             _make_tenant(spec)
         cls.a, cls.b = TENANTS["A"]["company"], TENANTS["B"]["company"]
+        # A site that never ran ERPNext's setup wizard has neither; real tenant sites do.
+        if not frappe.db.exists("UOM", "Nos"):
+            frappe.get_doc({"doctype": "UOM", "uom_name": "Nos"}).insert(ignore_permissions=True)
+        if not frappe.db.exists("Item Group", "All Item Groups"):
+            frappe.get_doc(
+                {"doctype": "Item Group", "item_group_name": "All Item Groups", "is_group": 1}
+            ).insert(ignore_permissions=True)
         cls.lists = {}
         for company in (cls.a, cls.b):
             name = f"RAI Test List {company}"
@@ -49,6 +56,8 @@ class TestCatalog(IntegrationTestCase):
             cls.lists[company] = name
         frappe.db.commit()
         cls.report = import_products(cls.a, CSV_A)
+        if cls.report.created != 3:
+            raise AssertionError(f"import did not load the good rows: {cls.report}")
         warehouse = frappe.db.get_value("Warehouse", {"company": cls.a, "is_group": 0})
         for code, qty in (("RAI-T-SHIRT", 10), ("RAI-T-CAP", 0)):
             if not frappe.db.exists("Bin", {"item_code": code, "warehouse": warehouse}):

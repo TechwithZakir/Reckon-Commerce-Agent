@@ -58,6 +58,10 @@ def import_products(company: str, csv_text: str | bytes) -> ImportReport:
             except _RowRejected as exc:
                 frappe.db.rollback(save_point="rai_import_row")
                 report.reject(row, str(exc))
+            except frappe.ValidationError as exc:
+                # Frappe's own validation text is written for users (for example a missing item group).
+                frappe.db.rollback(save_point="rai_import_row")
+                report.reject(row, f"Could not save this row: {frappe.utils.strip_html(str(exc))[:200]}")
             except Exception as exc:
                 frappe.db.rollback(save_point="rai_import_row")
                 frappe.log_error(title="RAI product import row failed")
@@ -101,10 +105,8 @@ def _upsert_item(company: str, product: ProductDTO) -> tuple[bool, str]:
             },
         )
         return True, product.item_code
-    group = (
-        product.item_group
-        or frappe.db.get_single_value("Stock Settings", "default_item_group")
-        or "All Item Groups"
+    group = product.item_group or (
+        "Products" if frappe.db.exists("Item Group", "Products") else "All Item Groups"
     )
     doc = frappe.get_doc(
         {
