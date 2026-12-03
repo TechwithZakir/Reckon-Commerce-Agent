@@ -4,10 +4,9 @@
 the hard per-turn limit and the tenant's daily budget BEFORE calling the provider, and records
 one RAI Agent Run per call. Provider keys come from site config, never from tenant records.
 
-Phase 0.3 is a skeleton: a provider interface, a mock provider for tests and development, and a
-configured-provider placeholder that fails clearly. No real model API is called, so no endpoint
-is assumed. Prompt caching, provider fallback, timeouts and retries are added with the real
-provider.
+The provider interface has a mock provider for tests and development, and ``ConfiguredProvider``, which
+builds the adapter the vendor chose in RAI Platform Settings (``agents/providers/``, docs/providers.md).
+Prompt caching and provider fallback are not built.
 """
 
 from __future__ import annotations
@@ -94,11 +93,12 @@ class MockProvider:
 
 
 class ConfiguredProvider:
-    """Placeholder for the real provider. The key and model names come from site config
-    (``rai_llm_api_key``, ``rai_llm_models``); the HTTP call is added once a provider is chosen."""
+    """The vendor's chosen provider (RAI Platform Settings), built for each call so a settings change applies at once."""
 
     def complete(self, *, model, messages, tools, max_tokens):
-        raise ProviderNotConfigured("No LLM provider is configured yet.")
+        from rai_commerce_agent.agents.providers.config import build_provider
+
+        return build_provider().complete(model=model, messages=messages, tools=tools, max_tokens=max_tokens)
 
 
 class RunStore(Protocol):
@@ -143,13 +143,10 @@ class FrappeRunStore:
 
 
 def model_for(tier: str) -> str:
-    """The model name for a tier from site config ``rai_llm_models`` ({"small": ..., "large": ...})."""
-    import frappe
+    """The model name for a tier from RAI Platform Settings."""
+    from rai_commerce_agent.agents.providers.config import model_name
 
-    models = frappe.conf.get("rai_llm_models") or {}
-    if tier not in models:
-        raise ProviderNotConfigured(f"No model is configured for tier '{tier}'.")
-    return models[tier]
+    return model_name(tier)
 
 
 def complete(

@@ -11,7 +11,20 @@
   "graph_api_version",
   "limits_section",
   "default_daily_ai_budget_micro",
-  "send_rate_limit_per_minute"
+  "send_rate_limit_per_minute",
+  "llm_section",
+  "llm_provider",
+  "anthropic_api_key",
+  "openai_api_key",
+  "openai_compatible_api_key",
+  "openai_compatible_base_url",
+  "models_section",
+  "small_model",
+  "small_input_price",
+  "small_output_price",
+  "large_model",
+  "large_input_price",
+  "large_output_price"
  ],
  "fields": [
   {
@@ -53,6 +66,77 @@
    "fieldtype": "Int",
    "label": "Outbound Messages per Minute per Tenant",
    "default": "30"
+  },
+  {
+   "fieldname": "llm_section",
+   "fieldtype": "Section Break",
+   "label": "Model provider (one for all tenants)"
+  },
+  {
+   "fieldname": "llm_provider",
+   "fieldtype": "Select",
+   "label": "Provider",
+   "options": "\nanthropic\nopenai\nopenai_compatible",
+   "description": "openai_compatible is experimental: it sends OpenAI's Chat Completions shape to the base URL below and has not been checked against that provider's own documentation."
+  },
+  {
+   "fieldname": "anthropic_api_key",
+   "fieldtype": "Password",
+   "label": "Anthropic API Key"
+  },
+  {
+   "fieldname": "openai_api_key",
+   "fieldtype": "Password",
+   "label": "OpenAI API Key"
+  },
+  {
+   "fieldname": "openai_compatible_api_key",
+   "fieldtype": "Password",
+   "label": "OpenAI-compatible API Key"
+  },
+  {
+   "fieldname": "openai_compatible_base_url",
+   "fieldtype": "Data",
+   "label": "OpenAI-compatible Base URL",
+   "description": "For example https://host/v1 . The adapter adds /chat/completions."
+  },
+  {
+   "fieldname": "models_section",
+   "fieldtype": "Section Break",
+   "label": "Models and prices"
+  },
+  {
+   "fieldname": "small_model",
+   "fieldtype": "Data",
+   "label": "Small Model",
+   "description": "Used for customer replies. Copy the exact model id from the provider's models page."
+  },
+  {
+   "fieldname": "small_input_price",
+   "fieldtype": "Float",
+   "label": "Small: Input Price per Million Tokens",
+   "description": "In the same currency as the AI budget, one unit = one micro-unit per token. Copy from the provider's price page."
+  },
+  {
+   "fieldname": "small_output_price",
+   "fieldtype": "Float",
+   "label": "Small: Output Price per Million Tokens"
+  },
+  {
+   "fieldname": "large_model",
+   "fieldtype": "Data",
+   "label": "Large Model",
+   "description": "Not used yet."
+  },
+  {
+   "fieldname": "large_input_price",
+   "fieldtype": "Float",
+   "label": "Large: Input Price per Million Tokens"
+  },
+  {
+   "fieldname": "large_output_price",
+   "fieldtype": "Float",
+   "label": "Large: Output Price per Million Tokens"
   }
  ],
  "index_web_pages_for_search": 0,

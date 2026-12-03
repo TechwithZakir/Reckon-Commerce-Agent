@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import types
 from datetime import datetime
 
 import pytest
@@ -109,7 +110,12 @@ def test_provider_errors_are_recorded_and_raised():
     assert store.runs[-1]["outcome"] == "error"
 
 
-def test_unconfigured_provider_fails_clearly():
+def test_unconfigured_provider_fails_clearly(monkeypatch):
+    import frappe
+
+    monkeypatch.setattr(
+        frappe, "get_single", lambda name: types.SimpleNamespace(llm_provider=""), raising=False
+    )
     with pytest.raises(gw.ProviderNotConfigured):
         gw.complete("Acme", "sales", [], store=MemoryStore(1000), model="m", now=NOW)
 
