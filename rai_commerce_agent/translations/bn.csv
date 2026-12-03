@@ -14,3 +14,58 @@ This action is no longer waiting for approval.,এই কাজটি আর অ
 This action was already decided.,এই কাজটির সিদ্ধান্ত আগেই নেওয়া হয়েছে।
 The details must be an object.,বিবরণ অবশ্যই একটি অবজেক্ট হতে হবে।
 The CSV file is too large (limit 2 MB).,সিএসভি ফাইলটি অনেক বড় (সীমা ২ এমবি)।
+AI cost today,আজকের এআই খরচ
+AI handling,এআই সামলাচ্ছে
+AI is handling this,এআই এটি সামলাচ্ছে
+All,সব
+An admin has to approve this reply.,এই উত্তরটি একজন অ্যাডমিনকে অনুমোদন করতে হবে।
+An admin has to decide this.,এ বিষয়ে একজন অ্যাডমিনকে সিদ্ধান্ত নিতে হবে।
+Approve,অনুমোদন করুন
+Approve all low-risk ({0}),সব কম ঝুঁকির কাজ অনুমোদন করুন ({0})
+Approve and send,অনুমোদন করে পাঠান
+Back to inbox,ইনবক্সে ফিরুন
+Can receive messages,বার্তা পেতে পারেন
+Cancel edit,সম্পাদনা বাতিল
+Choose a conversation.,একটি কথোপকথন বেছে নিন।
+Closed (template only),বন্ধ (শুধু টেমপ্লেট)
+Command Center,কমান্ড সেন্টার
+Draft waiting,খসড়া অপেক্ষায়
+Drafts approved (7 days),অনুমোদিত খসড়া (৭ দিন)
+Drafts waiting,অপেক্ষায় থাকা খসড়া
+Edit,সম্পাদনা
+Expired. The assistant will ask again if it is still needed.,মেয়াদ শেষ। প্রয়োজন থাকলে সহকারী আবার জিজ্ঞাসা করবে।
+Expires in {0}h {1}m,মেয়াদ শেষ হবে {0} ঘণ্টা {1} মিনিটে
+Hand back to AI,এআইকে ফিরিয়ে দিন
+Handover reason,হস্তান্তরের কারণ
+Handovers today,আজকের হস্তান্তর
+Inbox,ইনবক্স
+Language,ভাষা
+Messages,বার্তা
+Needs your approval,আপনার অনুমোদন দরকার
+No conversations yet.,এখনো কোনো কথোপকথন নেই।
+Not delivered,পৌঁছায়নি
+Nothing needs your approval right now.,এখন আপনার অনুমোদনের অপেক্ষায় কিছু নেই।
+Open,খোলা
+Opted out,বার্তা বন্ধ করেছেন
+Reckon AI - Commerce Agent,রেকন এআই - কমার্স এজেন্ট
+Reject,বাতিল করুন
+Reply window,উত্তর দেওয়ার সময়সীমা
+Save details,বিবরণ সংরক্ষণ
+Send,পাঠান
+Send edited reply,সম্পাদিত উত্তর পাঠান
+Sending is paused for this shop (kill switch is on).,এই দোকানের জন্য বার্তা পাঠানো বন্ধ আছে (কিল সুইচ চালু)।
+Something went wrong.,কিছু একটা ভুল হয়েছে।
+Suggested reply,প্রস্তাবিত উত্তর
+Take over,নিজের হাতে নিন
+The 24-hour reply window has closed. Only an approved template can be sent.,২৪ ঘণ্টার উত্তরের সময়সীমা শেষ। শুধু অনুমোদিত টেমপ্লেট পাঠানো যাবে।
+The channel is not connected yet.,চ্যানেলটি এখনো সংযুক্ত হয়নি।
+The message could not be delivered: {0},বার্তাটি পৌঁছানো যায়নি: {0}
+The message was not sent.,বার্তাটি পাঠানো হয়নি।
+The message is too long.,বার্তাটি অনেক লম্বা।
+This customer opted out of messages.,এই গ্রাহক বার্তা পাওয়া বন্ধ করেছেন।
+Too many messages were sent in the last minute. Try again shortly.,গত এক মিনিটে অনেক বার্তা পাঠানো হয়েছে। একটু পরে আবার চেষ্টা করুন।
+Type a reply,উত্তর লিখুন
+Waiting for approval,অনুমোদনের অপেক্ষায়
+With staff,কর্মীর কাছে
+unknown error,অজানা ত্রুটি
+{0} with staff,{0}টি কর্মীর কাছে

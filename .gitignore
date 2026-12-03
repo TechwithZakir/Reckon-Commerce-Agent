@@ -8,3 +8,7 @@ node_modules/
 *.pem
 site_config.json
 common_site_config.json
+rai_commerce_agent/public/frontend/
+rai_commerce_agent/www/ai.html
+frontend/auto-imports.d.ts
+frontend/components.d.ts

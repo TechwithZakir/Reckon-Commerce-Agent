@@ -29,3 +29,6 @@ scheduler_events = {
         "rai_commerce_agent.agents.policy.expire_stale_actions",
     ]
 }
+
+# The owner's screen (Vue app, built from frontend/). The built page is www/ai.html.
+website_route_rules = [{"from_route": "/ai/<path:app_path>", "to_route": "ai"}]

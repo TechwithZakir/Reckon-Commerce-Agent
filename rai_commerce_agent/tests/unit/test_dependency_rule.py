@@ -2,7 +2,7 @@
 
 - channels and platform_api (the SDD's api/) may call agents and commerce;
 - agents may call commerce and fulfilment only through tool functions (``agents/tools``);
-- nothing imports from platform_api;
+- nothing imports from platform_api, except www (the page entry points, same level as platform_api);
 - the lower layers (tenancy, commerce, fulfilment, billing) never import channels, agents or platform_api.
 """
 
@@ -23,8 +23,9 @@ FORBIDDEN = {
     "agents": {"channels", "platform_api"},
     "channels": {"platform_api"},
 }
-# Everyone except platform_api itself must not import platform_api.
+# Everyone except platform_api itself and www (the web page entry points) must not import platform_api.
 NOBODY_IMPORTS = "platform_api"
+WEB_ENTRY_LAYERS = {"platform_api", "www"}
 # agents reach these layers only from agents/tools/.
 AGENT_TOOLS_ONLY = {"commerce", "fulfilment"}
 
@@ -50,7 +51,7 @@ def violations(layer: str, relative_parts: tuple[str, ...], source: str) -> list
     imported = _imported_layers(source)
     for target in sorted(imported & FORBIDDEN.get(layer, set())):
         found.append(f"{layer} must not import {target}")
-    if layer != NOBODY_IMPORTS and NOBODY_IMPORTS in imported:
+    if layer not in WEB_ENTRY_LAYERS and NOBODY_IMPORTS in imported:
         found.append(f"{layer} must not import {NOBODY_IMPORTS}")
     if layer == "agents" and relative_parts[:1] != ("tools",):
         for target in sorted(imported & AGENT_TOOLS_ONLY):
