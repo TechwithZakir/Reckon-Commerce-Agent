@@ -16,7 +16,7 @@ Product name: "Reckon AI - Commerce Agent". AI commerce agent SaaS for shops (Ba
 11. No secrets in the repo. Never edit .env, site_config.json or production configuration. No destructive commands without my approval.
 
 ## Working method
-- Plan mode first. Write a short plan, wait for my approval, then implement on its own branch (one prompt per branch).
+- Plan mode first. Write a short plan, wait for my approval, then implement and commit on the `main` branch (owner decision, 2026-12-03: always work on main; no per-prompt branches).
 - Change only the files the task needs. Follow the existing structure. No new dependencies without asking.
 - Use targeted search (ripgrep). Do not read node_modules, .git, build output or logs unless the task needs them.
 - Run only the tests for what you changed, using bench and the repo's scripts. Do not claim tests passed unless you ran them.
