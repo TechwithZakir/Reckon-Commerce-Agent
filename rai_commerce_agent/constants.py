@@ -36,4 +36,25 @@ PLATFORM_SETTINGS = "RAI Platform Settings"  # vendor-only single, no company, n
 QUEUE_NAME = "rai_commerce_agent"
 QUEUE_FALLBACK = "long"
 
-TENANT_DOCTYPES = (TENANT_SETTINGS, CHANNEL_CONNECTION, CUSTOMER_PROFILE, CONVERSATION, MESSAGE, AGENT_RUN)
+# Phase 1.1
+STORE_CONNECTION = "RAI Store Connection"
+SYNC_LOG = "RAI Sync Log"
+STORE_PLATFORMS = ("erpnext", "shopify", "woo", "sheet")
+SYNC_LOG_KEEP_DAYS = 30
+
+# ERPNext masters (Item, Item Price, Price List) have no company. On this platform they share one owner
+# field, ``rd_company``, created by Reckon Distribution and reused by Reckon Accounts so the modules agree.
+# We use the same field (and create it only if missing) rather than a second one.
+OWNER_FIELD = "rd_company"
+OWNED_MASTERS = ("Item", "Item Price")
+
+TENANT_DOCTYPES = (
+    TENANT_SETTINGS,
+    CHANNEL_CONNECTION,
+    CUSTOMER_PROFILE,
+    CONVERSATION,
+    MESSAGE,
+    AGENT_RUN,
+    STORE_CONNECTION,
+    SYNC_LOG,
+)

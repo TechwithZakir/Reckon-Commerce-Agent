@@ -17,6 +17,8 @@
   "price_floor_pct",
   "owner_phone",
   "daily_ai_budget_micro",
+  "selling_price_list",
+  "stock_buffer",
   "kill_switch"
  ],
  "fields": [
@@ -96,6 +98,20 @@
    "fieldtype": "Long Int",
    "label": "Daily AI Budget (micro-units)",
    "description": "Empty uses the platform default."
+  },
+  {
+   "fieldname": "selling_price_list",
+   "fieldtype": "Link",
+   "label": "Selling Price List",
+   "options": "Price List",
+   "description": "The list the agent quotes from. It must belong to this company."
+  },
+  {
+   "fieldname": "stock_buffer",
+   "fieldtype": "Float",
+   "label": "Stock Safety Buffer",
+   "default": "0",
+   "description": "Units kept back from what the agent may promise."
   }
  ],
  "index_web_pages_for_search": 0,
