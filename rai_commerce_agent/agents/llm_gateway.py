@@ -114,12 +114,17 @@ class FrappeRunStore:
         import frappe
 
         start = now.replace(hour=0, minute=0, second=0, microsecond=0)
-        rows = frappe.get_all(
-            "RAI Agent Run",
-            filters={"company": company, "creation": (">=", start)},
-            fields=["sum(cost_micro) as total"],
+        from frappe.query_builder.functions import Sum
+
+        run = frappe.qb.DocType("RAI Agent Run")
+        rows = (
+            frappe.qb.from_(run)
+            .select(Sum(run.cost_micro))
+            .where(run.company == company)
+            .where(run.creation >= start)
+            .run()
         )
-        return int((rows[0].total if rows else 0) or 0)
+        return int((rows[0][0] if rows else 0) or 0)
 
     def budget_for(self, company):
         import frappe

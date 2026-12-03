@@ -2,7 +2,7 @@
 
 The company filter is applied here, inside the service, and the caller's company must match the
 current tenant context (CLAUDE.md rule 7). Stock rule (SDD section 9): available = Bin actual
-quantity in the company's warehouses, minus open reservations, minus the tenant's safety buffer.
+quantity in the company's warehouses, minus the tenant's safety buffer (this app makes no reservations).
 An item with no stock record is unavailable.
 """
 
@@ -55,19 +55,6 @@ def _assert_current_tenant(company: str) -> None:
         raise frappe.PermissionError("The company does not match the current tenant.")
 
 
-def _reserved(company: str) -> dict[str, float]:
-    """Open reservations per item. RAI Stock Reservation arrives with orders (Phase 2): none until then."""
-    if not frappe.db.exists("DocType", "RAI Stock Reservation"):
-        return {}
-    rows = frappe.get_all(
-        "RAI Stock Reservation",
-        filters={"company": company, "state": "held", "expires_at": (">", frappe.utils.now_datetime())},
-        fields=["item", "sum(qty) as qty"],
-        group_by="item",
-    )
-    return {r.item: float(r.qty or 0) for r in rows}
-
-
 def _sellable_items(company: str) -> list:
     return frappe.get_all(
         "Item",
@@ -115,11 +102,10 @@ def _with_live_data(company: str, ranked: list) -> list[CatalogHit]:
     for stock in adapter.pull_stock():
         if stock.item_code in codes:
             on_hand[stock.item_code] = on_hand.get(stock.item_code, 0.0) + stock.qty
-    reserved = _reserved(company)
     buffer = float(frappe.db.get_value(TENANT_SETTINGS, company, "stock_buffer") or 0)
     hits = []
     for s, item in ranked:
-        qty, availability = available_quantity(on_hand.get(item.name), reserved.get(item.name, 0.0), buffer)
+        qty, availability = available_quantity(on_hand.get(item.name), 0.0, buffer)
         hits.append(
             CatalogHit(item.name, item.item_name, prices.get(item.name), currency, qty, availability, s)
         )
