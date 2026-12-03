@@ -26,3 +26,4 @@ Facts we could not verify. Do not guess; ask the owner. Details: `platform-contr
 22. **Catalog search loads up to 5000 sellable items per call and ranks them in Python** (needed for Bangla and zero-width-joiner matching). Fine for shops; measure before large catalogs (Phase 5.2).
 23. **Reservations:** `RAI Stock Reservation` arrives in Phase 2; until then reserved quantity is 0 in the stock rule.
 24. **Test site data:** `distribution-test.localhost` had no `Nos` UOM or `All Item Groups`; the catalog test creates them.
+25. **Read-only scope (decided 2026-12-03):** no order, reservation, courier-booking, payment or write-API work. SDD has a scope paragraph and `CLAUDE.md` rule 12 says so. Older SDD text for prompts 2.1, 3.1, 3.2 and the tools `create_order_draft` and `confirm_order` still exists below it and is superseded; clean it up when Phase 2 is planned. `catalog._reserved()` in 1.1 now has no purpose (no reservation DocType will exist) and can be removed.
