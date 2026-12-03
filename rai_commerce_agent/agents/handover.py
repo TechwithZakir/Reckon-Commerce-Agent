@@ -32,6 +32,9 @@ def _apply(action) -> dict:
     frappe.db.set_value(
         CONVERSATION, conversation, {"state": "human", "handover_reason": reason}, update_modified=True
     )
+    from rai_commerce_agent.tenancy.realtime import publish
+
+    publish(action.company, "conversation_state", {"conversation": conversation, "state": "human"})
     return {"state": "human", "reason": reason}
 
 

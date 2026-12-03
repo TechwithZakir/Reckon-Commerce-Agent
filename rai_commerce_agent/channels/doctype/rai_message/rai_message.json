@@ -16,7 +16,11 @@
   "status",
   "error",
   "agent_run",
-  "created_at"
+  "created_at",
+  "original_text",
+  "draft_edited",
+  "approved_by",
+  "approved_at"
  ],
  "fields": [
   {
@@ -76,7 +80,7 @@
    "fieldname": "status",
    "fieldtype": "Select",
    "label": "Status",
-   "options": "received\nqueued\ndraft\nsent\ndelivered\nread\nfailed",
+   "options": "received\nqueued\ndraft\napproved\nrejected\nsent\ndelivered\nread\nfailed",
    "default": "received",
    "in_list_view": 1
   },
@@ -97,6 +101,32 @@
    "fieldname": "created_at",
    "fieldtype": "Datetime",
    "label": "Created At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "original_text",
+   "fieldtype": "Long Text",
+   "label": "Original Draft Text",
+   "read_only": 1,
+   "description": "The AI's draft, kept when the owner edits it before approving."
+  },
+  {
+   "fieldname": "draft_edited",
+   "fieldtype": "Check",
+   "label": "Draft Edited",
+   "read_only": 1
+  },
+  {
+   "fieldname": "approved_by",
+   "fieldtype": "Link",
+   "label": "Reviewed By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "approved_at",
+   "fieldtype": "Datetime",
+   "label": "Reviewed At",
    "read_only": 1
   }
  ],

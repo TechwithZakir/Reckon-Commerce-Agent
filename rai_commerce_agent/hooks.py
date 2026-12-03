@@ -23,4 +23,9 @@ has_permission = {doctype: TENANT_PERMISSION for doctype in TENANT_DOCTYPES}
 _VALIDATE = "rai_commerce_agent.tenancy.scope.validate_company_document"
 doc_events = {doctype: {"validate": _VALIDATE} for doctype in TENANT_DOCTYPES}
 
-scheduler_events = {"daily": ["rai_commerce_agent.commerce.sync_log.purge_old"]}
+scheduler_events = {
+    "daily": [
+        "rai_commerce_agent.commerce.sync_log.purge_old",
+        "rai_commerce_agent.agents.policy.expire_stale_actions",
+    ]
+}

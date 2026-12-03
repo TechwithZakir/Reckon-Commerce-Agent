@@ -28,6 +28,8 @@ DEFAULT_POLICIES: dict[tuple[str, str], dict] = {
     ("sales", "request_handover"): {"mode": "run", "limits": {"max_daily_count": 500}},
 }
 
+APPROVAL_TTL_HOURS = 24
+
 RUN, ASK, BLOCK = "run", "ask", "block"
 AUTO, NEEDS_APPROVAL, BLOCKED = "auto", "needs_approval", "blocked"
 
@@ -154,11 +156,20 @@ def propose(
             "status": "failed" if verdict.decision == BLOCKED else "pending",
             "result": verdict.reason or None,
             "fingerprint": fp,
+            "expires_at": (
+                frappe.utils.add_to_date(frappe.utils.now_datetime(), hours=APPROVAL_TTL_HOURS)
+                if verdict.decision == NEEDS_APPROVAL
+                else None
+            ),
         }
     )
     insert_as_system(doc)
     if verdict.decision == AUTO:
         return execute(doc.name)
+    if verdict.decision == NEEDS_APPROVAL:
+        from rai_commerce_agent.tenancy.realtime import publish
+
+        publish(company, "action_pending", {"action": doc.name})
     return doc
 
 
@@ -179,3 +190,16 @@ def execute(action_name: str):
         doc.db_set({"status": "failed", "result": f"{type(exc).__name__}: {str(exc)[:300]}"})
     doc.reload()
     return doc
+
+
+def expire_stale_actions() -> int:
+    """Daily job: a pending action past its expiry becomes ``expired``. It is never approved automatically."""
+    now = frappe.utils.now_datetime()
+    names = frappe.get_all(
+        AGENT_ACTION,
+        filters={"status": "pending", "decision": NEEDS_APPROVAL, "expires_at": ("<", now)},
+        pluck="name",
+    )
+    for name in names:
+        frappe.db.set_value(AGENT_ACTION, name, "status", "expired", update_modified=False)
+    return len(names)

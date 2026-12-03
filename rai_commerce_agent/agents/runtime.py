@@ -30,6 +30,7 @@ from rai_commerce_agent.constants import (
     TENANT_SETTINGS,
 )
 from rai_commerce_agent.tenancy.context import enqueue_for_tenant, queue_name, tenant_job
+from rai_commerce_agent.tenancy.realtime import publish
 
 HISTORY = 10
 MAX_TOOL_ROUNDS = 4
@@ -238,6 +239,7 @@ def _turn_inner(conv, company, provider, store, model, now) -> TurnResult:
 
     # A tool (request_handover) may have moved the conversation to a human: keep the reply as a draft anyway.
     name = _draft(company, conversation, reply.strip(), ctx.agent_run)
+    publish(company, "draft_ready", {"conversation": conversation, "message": name})
     return TurnResult("draft", message=name)
 
 

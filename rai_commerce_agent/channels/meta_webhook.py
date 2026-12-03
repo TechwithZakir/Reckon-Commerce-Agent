@@ -225,6 +225,9 @@ def _store_message(connection, event: InboundMessage) -> None:
     except (frappe.DuplicateEntryError, frappe.UniqueValidationError):
         frappe.db.rollback(save_point="rai_message_insert")
         return  # a parallel delivery won the race: stored once
+    from rai_commerce_agent.tenancy.realtime import publish
+
+    publish(company, "message", {"conversation": conversation, "message": message.name})
     enqueue_for_tenant(
         f"{process_inbound.__module__}.process_inbound",
         company,
