@@ -36,6 +36,7 @@ export const useInbox = defineStore('inbox', {
       await this.loadList()
     },
     async open(name) {
+      if (this.currentName !== name) this.lastSend = null // a send result belongs to the conversation it was made in
       this.currentName = name
       const data = await this.run(() => api.getConversation(name))
       if (data && this.currentName === name) this.current = data

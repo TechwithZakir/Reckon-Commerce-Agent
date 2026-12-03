@@ -89,3 +89,14 @@ describe('approvals store', () => {
     expect(s.lowRiskCount).toBe(2)
   })
 })
+
+describe('inbox store: send result', () => {
+  it('forgets the last send result when another conversation is opened', async () => {
+    api.getConversation.mockResolvedValue({ conversation: {}, messages: [] })
+    const s = useInbox()
+    await s.open('C1')
+    s.lastSend = { sent: false, refused: 'kill_switch' }
+    await s.open('C2')
+    expect(s.lastSend).toBeNull()
+  })
+})

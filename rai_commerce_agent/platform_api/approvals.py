@@ -124,7 +124,8 @@ def command_center() -> dict:
         "conversations_ai": count(CONVERSATION, {"company": company, "state": "ai"}),
         "conversations_human": count(CONVERSATION, {"company": company, "state": "human"}),
         "handovers_today": count(
-            AGENT_ACTION, {"company": company, "kind": "request_handover", "creation": (">=", today)}
+            AGENT_ACTION,
+            {"company": company, "kind": "request_handover", "status": "executed", "creation": (">=", today)},
         ),
         "ai_cost_today_micro": FrappeRunStore().spent_today(company, now),
         "draft_approval_rate": round(approved / (approved + rejected), 2) if approved + rejected else None,
