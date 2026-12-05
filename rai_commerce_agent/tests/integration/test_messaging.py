@@ -154,6 +154,39 @@ class TestMessaging(IntegrationTestCase):
         self.assertEqual(frappe.db.get_value(MESSAGE, out.name, "status"), "delivered")
         self.assertEqual(self._count(MESSAGE, self.a["company"]), 2)
 
+    def test_button_reply_is_stored_with_the_customers_words(self):
+        body = (FIXTURES / "whatsapp_button_reply.json").read_bytes()
+        self.assertEqual(self._deliver(body)[0].status_code, 200)
+        row = frappe.db.get_value(
+            MESSAGE, {"external_id": "wamid.SYNTHETIC-BTN1"}, ["type", "text", "company"], as_dict=True
+        )
+        self.assertEqual((row.type, row.text, row.company), ("button", "Yes please", self.a["company"]))
+
+    def test_failed_receipt_keeps_the_code_and_late_receipts_do_not_go_backwards(self):
+        self._deliver()
+        conversation = frappe.db.get_value(CONVERSATION, {"company": self.a["company"]})
+        for ext, status in (("wamid.SYNTHETIC-OUT2", "sent"), ("wamid.SYNTHETIC-OUT3", "read")):
+            frappe.get_doc(
+                {
+                    "doctype": MESSAGE,
+                    "company": self.a["company"],
+                    "conversation": conversation,
+                    "direction": "outbound",
+                    "external_id": ext,
+                    "status": status,
+                }
+            ).insert(ignore_permissions=True)
+        self._deliver((FIXTURES / "whatsapp_status_failed.json").read_bytes())
+        failed = frappe.db.get_value(
+            MESSAGE, {"external_id": "wamid.SYNTHETIC-OUT2"}, ["status", "error"], as_dict=True
+        )
+        self.assertEqual((failed.status, failed.error), ("failed", "131047: Re-engagement message"))
+        # a played receipt maps to read; a read message is not moved back by a delivered one
+        self._deliver((FIXTURES / "whatsapp_status.json").read_bytes())
+        self.assertEqual(
+            frappe.db.get_value(MESSAGE, {"external_id": "wamid.SYNTHETIC-OUT3"}, "status"), "read"
+        )
+
     # -- isolation ----------------------------------------------------------
 
     def test_tenant_user_sees_only_own_messaging_records(self):

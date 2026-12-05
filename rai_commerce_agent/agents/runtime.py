@@ -83,7 +83,7 @@ def _history(conversation: str) -> list:
 def _to_model_messages(rows: list) -> list[dict]:
     messages = []
     for r in rows:
-        text = r.text if r.type == "text" and r.text else f"[{r.type or 'message'}]"
+        text = r.text or f"[{r.type or 'message'}]"
         messages.append({"role": "user" if r.direction == "inbound" else "assistant", "content": text})
     return messages
 

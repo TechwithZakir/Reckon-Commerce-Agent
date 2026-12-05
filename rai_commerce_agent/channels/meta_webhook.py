@@ -30,7 +30,11 @@ from rai_commerce_agent.constants import (
 WHATSAPP_OBJECT = "whatsapp_business_account"
 WINDOW = timedelta(hours=24)
 SIGNATURE_PREFIX = "sha256="
-MESSAGE_TYPES = {"text", "image", "audio", "video", "document", "location", "template"}
+STATUS_ALIASES = {"played": "read"}
+STATUS_ORDER = {"queued": 0, "sent": 1, "delivered": 2, "read": 3}
+MESSAGE_TYPES = {
+    "text", "image", "audio", "video", "document", "location", "template", "interactive", "button"
+}  # fmt: skip
 
 
 @dataclass(frozen=True)
@@ -59,6 +63,28 @@ def signature_is_valid(raw_body: bytes, header: str | None, secret: str | None) 
     return hmac.compare_digest(expected, header[len(SIGNATURE_PREFIX) :])
 
 
+def _message_text(msg: dict, mtype: str) -> str | None:
+    """The words the customer sent: a typed text, or the title of a tapped reply button or list row."""
+    if mtype == "text":
+        return (msg.get("text") or {}).get("body")
+    if mtype == "button":
+        return (msg.get("button") or {}).get("text")
+    if mtype == "interactive":
+        inter = msg.get("interactive") or {}
+        picked = inter.get(inter.get("type") or "") or {}
+        return picked.get("title")
+    return None
+
+
+def _status_error(errors: list) -> str | None:
+    if not errors:
+        return None
+    first = errors[0]
+    detail = first.get("title") or first.get("message") or ""
+    code = first.get("code")
+    return (f"{code}: {detail}" if code is not None else detail)[:300] or None
+
+
 def parse_whatsapp(payload: dict) -> list[InboundMessage | StatusUpdate]:
     """Messages and delivery receipts in a WhatsApp webhook payload. Unknown shapes are skipped."""
     events: list[InboundMessage | StatusUpdate] = []
@@ -82,19 +108,19 @@ def parse_whatsapp(payload: dict) -> list[InboundMessage | StatusUpdate]:
                         sender=str(msg["from"]),
                         sender_name=names.get(msg["from"]),
                         type=mtype,
-                        text=(msg.get("text") or {}).get("body") if mtype == "text" else None,
+                        text=_message_text(msg, mtype),
                     )
                 )
             for st in value.get("statuses") or []:
                 if not st.get("id") or not st.get("status"):
                     continue
-                errors = st.get("errors") or []
+                status = str(st["status"])
                 events.append(
                     StatusUpdate(
                         asset_id=asset_id,
                         external_id=str(st["id"]),
-                        status=str(st["status"]),
-                        error=(errors[0].get("title") or errors[0].get("message")) if errors else None,
+                        status=STATUS_ALIASES.get(status, status),  # a played voice note was read
+                        error=_status_error(st.get("errors") or []),
                     )
                 )
     return events
@@ -179,11 +205,17 @@ def _store_event(event: InboundMessage | StatusUpdate) -> None:
 
 
 def _apply_status(company: str, event: StatusUpdate) -> None:
-    name = frappe.db.get_value(MESSAGE, {"external_id": event.external_id, "company": company})
-    if name:
-        frappe.db.set_value(
-            MESSAGE, name, {"status": event.status, "error": event.error}, update_modified=False
-        )
+    row = frappe.db.get_value(
+        MESSAGE, {"external_id": event.external_id, "company": company}, ["name", "status"], as_dict=True
+    )
+    if not row:
+        return
+    # Receipts can arrive out of order: never move delivered or read back to sent, or failed to anything.
+    if event.status != "failed" and STATUS_ORDER.get(event.status, -1) <= STATUS_ORDER.get(row.status, -1):
+        return
+    frappe.db.set_value(
+        MESSAGE, row.name, {"status": event.status, "error": event.error}, update_modified=False
+    )
 
 
 def _store_message(connection, event: InboundMessage) -> None:

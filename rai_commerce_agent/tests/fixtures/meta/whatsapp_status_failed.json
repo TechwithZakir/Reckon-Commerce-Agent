@@ -1,0 +1,39 @@
+{
+  "object": "whatsapp_business_account",
+  "entry": [
+    {
+      "id": "SYNTHETIC-WABA-1",
+      "changes": [
+        {
+          "field": "messages",
+          "value": {
+            "messaging_product": "whatsapp",
+            "metadata": {
+              "display_phone_number": "15550000001",
+              "phone_number_id": "SYNTHETIC-PHONE-1"
+            },
+            "statuses": [
+              {
+                "id": "wamid.SYNTHETIC-OUT2",
+                "status": "failed",
+                "timestamp": "1751142888",
+                "recipient_id": "15550000002",
+                "errors": [
+                  {
+                    "code": 131047,
+                    "title": "Re-engagement message",
+                    "message": "Re-engagement message",
+                    "error_data": {
+                      "details": "More than 24 hours have passed since the recipient last replied."
+                    },
+                    "href": "/documentation/business-messaging/whatsapp/support/error-codes"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -53,7 +53,7 @@
    "fieldname": "type",
    "fieldtype": "Select",
    "label": "Type",
-   "options": "text\nimage\naudio\nvideo\ndocument\nlocation\ntemplate\nother",
+   "options": "text\nimage\naudio\nvideo\ndocument\nlocation\ntemplate\ninteractive\nbutton\nother",
    "default": "text"
   },
   {

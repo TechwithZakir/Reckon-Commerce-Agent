@@ -1,0 +1,46 @@
+{
+  "object": "whatsapp_business_account",
+  "entry": [
+    {
+      "id": "SYNTHETIC-WABA-1",
+      "changes": [
+        {
+          "field": "messages",
+          "value": {
+            "messaging_product": "whatsapp",
+            "metadata": {
+              "display_phone_number": "15550000001",
+              "phone_number_id": "SYNTHETIC-PHONE-1"
+            },
+            "contacts": [
+              {
+                "profile": {
+                  "name": "Test Customer"
+                },
+                "wa_id": "15550000002",
+                "user_id": "US.13491208655302741918"
+              }
+            ],
+            "messages": [
+              {
+                "from": "15550000002",
+                "from_user_id": "US.13491208655302741918",
+                "timestamp": "1749416383",
+                "id": "wamid.SYNTHETIC-BTN1",
+                "type": "button",
+                "button": {
+                  "payload": "Yes",
+                  "text": "Yes please"
+                },
+                "context": {
+                  "from": "15550000001",
+                  "id": "wamid.SYNTHETIC-OUT1"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

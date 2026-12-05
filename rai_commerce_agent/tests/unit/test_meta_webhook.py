@@ -79,6 +79,32 @@ def test_parses_a_delivery_receipt():
     assert events == [mw.StatusUpdate("SYNTHETIC-PHONE-1", "wamid.SYNTHETIC-OUT1", "delivered", None)]
 
 
+def _events(name):
+    return mw.parse_whatsapp(json.loads(_fixture(name)))
+
+
+def test_button_and_list_taps_keep_the_words_the_customer_chose():
+    (button,) = _events("whatsapp_button_reply.json")
+    assert (button.type, button.text) == ("button", "Yes please")
+    (row,) = _events("whatsapp_interactive_reply.json")
+    assert (row.type, row.text) == ("interactive", "Blue kurti")
+
+
+def test_image_has_no_text_and_keeps_its_type():
+    (image,) = _events("whatsapp_image_message.json")
+    assert (image.type, image.text) == ("image", None)
+
+
+def test_failed_status_keeps_code_and_title():
+    (status,) = _events("whatsapp_status_failed.json")
+    assert (status.status, status.error) == ("failed", "131047: Re-engagement message")
+
+
+def test_played_voice_note_counts_as_read_and_needs_no_recipient_id():
+    (status,) = _events("whatsapp_status_played.json")
+    assert status.status == "read"
+
+
 def test_unknown_shapes_are_skipped_not_fatal():
     assert mw.parse_whatsapp({}) == []
     assert mw.parse_whatsapp({"entry": [{"changes": [{"value": {"messages": [{"id": "x"}]}}]}]}) == []
