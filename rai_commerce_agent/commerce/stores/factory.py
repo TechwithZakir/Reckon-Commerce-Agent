@@ -11,7 +11,16 @@ LIVE_PLATFORMS = (
 )  # Shopify waits for its key route and variant fields (open question 54)
 
 
-def build(platform: str, base_url: str, credentials: str, transport=None) -> StoreAdapter:
+def shopify_version() -> str:
+    """The Admin API version, kept in RAI Platform Settings (never in code)."""
+    import frappe
+
+    return (frappe.db.get_single_value("RAI Platform Settings", "shopify_api_version") or "").strip()
+
+
+def build(
+    platform: str, base_url: str, credentials: str, transport=None, api_version: str | None = None
+) -> StoreAdapter:
     if platform == "woo":
         from rai_commerce_agent.commerce.stores.woocommerce import WooCommerceAdapter
 
@@ -20,4 +29,9 @@ def build(platform: str, base_url: str, credentials: str, transport=None) -> Sto
         from rai_commerce_agent.commerce.stores.bigcommerce import BigCommerceAdapter
 
         return BigCommerceAdapter(base_url, credentials, transport=transport)
+    if platform == "shopify":
+        from rai_commerce_agent.commerce.stores.shopify import ShopifyAdapter
+
+        version = api_version if api_version is not None else shopify_version()
+        return ShopifyAdapter(base_url, credentials, version, transport=transport)
     raise StoreError("This store type cannot be connected yet.")

@@ -70,7 +70,7 @@ def shops_state(company: str) -> dict:
 
 
 def _store_credentials(platform: str, key: str, secret: str) -> str:
-    return f"{key}:{secret}" if platform == "woo" else secret
+    return f"{key}:{secret}" if key and platform in ("woo", "shopify") else secret
 
 
 @frappe.whitelist(methods=["POST"])
@@ -81,7 +81,7 @@ def connect_store(platform: str, address: str, key: str = "", secret: str = "") 
         frappe.throw(_("This store type cannot be connected yet."))
     address = _text(address, _("Store address"))
     secret = _text(secret, _("Secret or token"))
-    key = _text(key, _("Key"), required=platform == "woo")
+    key = _text(key, _("Key"), required=platform == "woo")  # Shopify: blank key means a legacy access token
     credentials = _store_credentials(platform, key, secret)
     try:
         store_factory.build(platform, address, credentials).test_connection()

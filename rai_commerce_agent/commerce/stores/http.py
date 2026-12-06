@@ -36,8 +36,30 @@ def _default_transport(url, headers, params, auth):
     return r.status_code, data, dict(r.headers)
 
 
+def _default_post(url, headers, body, form):
+    import requests
+
+    try:
+        r = requests.post(url, headers=headers, json=body, data=form, timeout=TIMEOUT, allow_redirects=False)
+    except requests.RequestException as exc:
+        raise TransportError from exc
+    try:
+        data = r.json() if r.content else None
+    except ValueError:
+        data = None
+    return r.status_code, data, dict(r.headers)
+
+
 class Client:
-    def __init__(self, base: str, headers: dict | None = None, auth=None, transport=None, sleep=time.sleep):
+    def __init__(
+        self,
+        base: str,
+        headers: dict | None = None,
+        auth=None,
+        transport=None,
+        sleep=time.sleep,
+        post_transport=None,
+    ):
         parsed = urlparse(base)
         if parsed.scheme != "https" or not parsed.hostname:
             raise StoreError("The store address must start with https://")
@@ -45,13 +67,13 @@ class Client:
         self.headers = {"Accept": "application/json", **(headers or {})}
         self.auth = auth
         self.transport = transport or _default_transport
+        self.post_transport = post_transport or _default_post
         self.sleep = sleep
 
-    def get(self, path: str, params: dict | None = None):
-        """Returns (json or None, response headers)."""
+    def _request(self, send):
         for attempt in range(RETRIES + 1):
             try:
-                status, data, headers = self.transport(self.base + path, self.headers, params, self.auth)
+                status, data, headers = send()
             except TransportError as exc:
                 if attempt < RETRIES:
                     self.sleep(1)
@@ -64,6 +86,17 @@ class Client:
                 return data, headers
             raise StoreError(_explain(status))
         raise StoreError("The store did not answer.")
+
+    def get(self, path: str, params: dict | None = None):
+        """Returns (json or None, response headers)."""
+        return self._request(lambda: self.transport(self.base + path, self.headers, params, self.auth))
+
+    def post(
+        self, path: str, json: dict | None = None, form: dict | None = None, headers: dict | None = None
+    ):
+        """POST a JSON or form body. Returns (json or None, response headers)."""
+        merged = {**self.headers, **(headers or {})}
+        return self._request(lambda: self.post_transport(self.base + path, merged, json, form))
 
 
 def _retry_after(headers: dict) -> float:

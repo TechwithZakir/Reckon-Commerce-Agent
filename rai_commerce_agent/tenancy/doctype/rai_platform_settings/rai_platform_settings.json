@@ -11,6 +11,7 @@
   "meta_app_secret",
   "meta_verify_token",
   "graph_api_version",
+  "shopify_api_version",
   "limits_section",
   "default_daily_ai_budget_micro",
   "send_rate_limit_per_minute",
@@ -63,6 +64,12 @@
    "fieldtype": "Data",
    "label": "Graph API Version",
    "description": "Copy the current version from Meta documentation. Sending is refused while this is empty."
+  },
+  {
+   "fieldname": "shopify_api_version",
+   "fieldtype": "Data",
+   "label": "Shopify API Version",
+   "description": "Copy a current stable version from shopify.dev (like 2026-10). Shopify connections are refused while this is empty."
   },
   {
    "fieldname": "limits_section",

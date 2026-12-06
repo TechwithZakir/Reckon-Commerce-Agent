@@ -19,7 +19,7 @@
 		whatsapp: [__("A WhatsApp Business account with a phone number that is not used on the normal WhatsApp app"), __("Access to the company's Facebook Business account to approve the connection")],
 		messenger: [__("Admin access to the Facebook Page"), __("Someone who can sign in to Facebook and approve the connection")],
 		instagram: [__("An Instagram professional account linked to a Facebook Page"), __("Admin access to that Facebook Page")],
-		shopify: [__("Admin access to the Shopify shop"), __("Someone who can approve a connection for the assistant")],
+		shopify: [__("Admin access to the Shopify shop and its Dev Dashboard"), __("An app with read access to products, inventory and orders, installed on the store: its Client ID and secret")],
 		woocommerce: [__("Admin access to the WordPress site that runs WooCommerce"), __("Someone who can create a read-only access key")],
 		bigcommerce: [__("Admin access to the BigCommerce store"), __("Someone who can create a read-only access token")],
 		redx: [__("Your RedX merchant account"), __("The RedX API token (RedX Developer API page, Request token)")],
@@ -31,6 +31,8 @@
 
 	// Key forms. Keys are write-only: the page never shows a saved key, it only says one is saved.
 	const FORMS = {
+		shopify: { kind: "store", id: "shopify", fields: [["address", __("Store address (your-shop.myshopify.com)"), "text"], ["key", __("Client ID (leave blank for an access token)"), "text"], ["secret", __("Client secret, or the access token"), "password"]],
+			help: __("Create an app in your own Shopify Dev Dashboard, give it read access to products, inventory and orders, install it on your store, then paste its Client ID and secret. The app and the store must be in the same Shopify organization.") },
 		woocommerce: { kind: "store", id: "woo", fields: [["address", __("Store address (https://...)"), "text"], ["key", __("Consumer key"), "password"], ["secret", __("Consumer secret"), "password"]],
 			help: __("In WooCommerce: Settings > Advanced > REST API > Add key, with Read access.") },
 		bigcommerce: { kind: "store", id: "bigcommerce", fields: [["address", __("Store hash"), "text"], ["secret", __("API token"), "password"]],
@@ -54,7 +56,7 @@
 			state: (d) => d.instagram.connected ? ["on", d.instagram.accounts.join(", ") + " · " + __("replies coming later")] : ["off", __("Connects with your Facebook Page")] },
 		{ key: "erpnext", cat: "store", name: __("Your products"), glyph: "package", color: "#2563eb", desc: __("Items from your books, or a CSV file you upload"),
 			state: (d) => d.store.products > 0 ? ["on", __("{0} products", [d.store.products])] : ["off", __("No products yet")] },
-		{ key: "shopify", cat: "store", name: "Shopify", mark: "S", color: "#5e8e3e", desc: __("Read products and orders from a Shopify shop"), state: () => ["na", __("Waiting for Shopify's key method")] },
+		{ key: "shopify", cat: "store", name: "Shopify", mark: "S", color: "#5e8e3e", desc: __("Read products and orders from a Shopify shop"), state: (d) => shopState(d.shops.stores.shopify) },
 		{ key: "woocommerce", cat: "store", name: "WooCommerce", mark: "woo", color: "#7f54b3", desc: __("Read products and orders from WooCommerce"), state: (d) => shopState(d.shops.stores.woo) },
 		{ key: "bigcommerce", cat: "store", name: "BigCommerce", mark: "bc", color: "#34313f", desc: __("Read products and orders from BigCommerce"), state: (d) => shopState(d.shops.stores.bigcommerce) },
 		{ key: "redx", cat: "courier", name: "RedX", glyph: "truck", color: "#e11d48", desc: __("Parcel status for customers who ask where their order is"), state: (d) => courierState(d.shops.couriers.redx) },
