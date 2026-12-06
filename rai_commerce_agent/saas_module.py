@@ -32,7 +32,7 @@ def get_module_definition() -> dict:
             "commerce-ai-integrations",
             "commerce-ai-inbox",
             "commerce-ai-products",
-            "commerce-ai-team",
+            "commerce-ai-subscription",
             "commerce-ai-settings",
         ],
         "desk_doctypes": sorted(TENANT_DOCTYPES),

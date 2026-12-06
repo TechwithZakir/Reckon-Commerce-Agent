@@ -295,6 +295,28 @@ class TestOwnerApi(IntegrationTestCase):
         self.assertEqual(dashboard._clamp(10**6), dashboard.MAX_DAYS)
         frappe.set_user("Administrator")
 
+    def test_subscription_info_is_per_company_read_only_and_survives_a_platform_error(self):
+        from unittest import mock
+
+        from rai_commerce_agent.platform_api import subscription
+
+        frappe.set_user(self.a["user"])
+        info = subscription.subscription_info()
+        self.assertEqual(info["company"], self.a["company"])  # the session decides, not the request
+        self.assertEqual(info["team_url"], "/reckonerp-team")
+        with mock.patch(
+            "reckon_saas_platform.saas.get_company_subscription", side_effect=RuntimeError("down")
+        ):
+            self.assertIsNone(
+                subscription.subscription_info()["subscription"]
+            )  # the page still shows its links
+        frappe.set_user(self.b["user"])
+        self.assertEqual(subscription.subscription_info()["company"], self.b["company"])
+        frappe.set_user("Guest")
+        with self.assertRaises(frappe.PermissionError):
+            subscription.subscription_info()
+        frappe.set_user("Administrator")
+
     def test_vendor_user_chooses_a_real_tenant_and_a_tenant_user_cannot(self):
         from rai_commerce_agent.platform_api import _guard
 

@@ -94,3 +94,6 @@ a.rd-stat:hover { border-color: var(--rd-accent); }
 .rd-panel dt { color: var(--rd-muted); } .rd-panel dd { margin: 0; word-break: break-all; }
 .rd-it { border: 1px dashed var(--rd-line); border-radius: var(--rd-rc); padding: 10px 12px; font-size: 13px; }
 .rd-it ul { margin: 6px 0 8px 18px; padding: 0; }
+.rd-dl { display: grid; grid-template-columns: 150px 1fr; gap: 6px 10px; font-size: 13px; margin: 0; }
+.rd-dl dt { color: var(--rd-muted); } .rd-dl dd { margin: 0; }
+a.rd-tile { text-decoration: none; min-height: 0; flex-direction: row; align-items: center; }

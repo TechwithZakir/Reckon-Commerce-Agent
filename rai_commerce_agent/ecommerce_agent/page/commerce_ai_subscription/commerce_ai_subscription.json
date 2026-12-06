@@ -1,9 +1,9 @@
 {
  "doctype": "Page",
- "icon": "users",
+ "icon": "credit-card",
  "module": "eCommerce Agent",
- "name": "commerce-ai-team",
- "page_name": "commerce-ai-team",
+ "name": "commerce-ai-subscription",
+ "page_name": "commerce-ai-subscription",
  "roles": [
   {
    "role": "Commerce Agent Admin"
@@ -19,5 +19,5 @@
   }
  ],
  "standard": "Yes",
- "title": "Team"
+ "title": "Subscription and team"
 }

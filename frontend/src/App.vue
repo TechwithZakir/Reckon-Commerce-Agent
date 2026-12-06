@@ -26,9 +26,6 @@
       <RouterLink to="/products" class="whitespace-nowrap rounded px-3 py-2 text-sm hover:bg-surface-gray-2" active-class="bg-surface-gray-2 font-medium">
         {{ __('Products') }}
       </RouterLink>
-      <RouterLink to="/team" class="whitespace-nowrap rounded px-3 py-2 text-sm hover:bg-surface-gray-2" active-class="bg-surface-gray-2 font-medium">
-        {{ __('Team') }}
-      </RouterLink>
       <RouterLink v-if="session.isAdmin" to="/settings" class="whitespace-nowrap rounded px-3 py-2 text-sm hover:bg-surface-gray-2" active-class="bg-surface-gray-2 font-medium">
         {{ __('Settings') }}
       </RouterLink>

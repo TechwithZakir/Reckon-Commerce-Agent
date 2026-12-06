@@ -111,10 +111,10 @@
   },
   {
    "type": "Link",
-   "label": "Team",
+   "label": "Subscription and team",
    "link_type": "Page",
-   "link_to": "commerce-ai-team",
-   "icon": "users",
+   "link_to": "commerce-ai-subscription",
+   "icon": "credit-card",
    "hidden": 0,
    "child": 1,
    "indent": 0,
