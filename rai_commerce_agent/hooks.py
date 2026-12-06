@@ -24,10 +24,11 @@ _VALIDATE = "rai_commerce_agent.tenancy.scope.validate_company_document"
 doc_events = {doctype: {"validate": _VALIDATE} for doctype in TENANT_DOCTYPES}
 
 scheduler_events = {
+    "hourly": ["rai_commerce_agent.tenancy.queue_health.request_beat"],
     "daily": [
         "rai_commerce_agent.commerce.sync_log.purge_old",
         "rai_commerce_agent.agents.policy.expire_stale_actions",
-    ]
+    ],
 }
 
 # The owner's screen (Vue app, built from frontend/). The built page is www/ai.html.
