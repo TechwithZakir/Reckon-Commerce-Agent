@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import frappe
 
+from rai_commerce_agent.channels import meta_connect
 from rai_commerce_agent.constants import (
     CHANNEL_CONNECTION,
     OWNER_FIELD,
@@ -80,13 +81,103 @@ def _ai(company: str) -> dict:
     }
 
 
+def _pages(company: str, channel: str) -> dict:
+    """Messenger or Instagram accounts this shop connected (names and state only; never a token)."""
+    rows = frappe.get_all(
+        CHANNEL_CONNECTION,
+        filters={"company": company, "channel": channel, "status": ("!=", "disconnected")},
+        fields=["display_name", "status"],
+        order_by="creation",
+    )
+    return {"connected": bool(rows), "accounts": [r.display_name for r in rows]}
+
+
 @frappe.whitelist()
 def list_integrations() -> dict:
     company = _guard.staff()
     admin = _guard.is_admin(company)
     return {
         "whatsapp": _whatsapp(company, admin),
+        "messenger": _pages(company, "messenger"),
+        "instagram": _pages(company, "instagram"),
+        "meta_ready": meta_connect.ready(),
         "store": _store(company),
         "ai": _ai(company),
         "is_admin": admin,
     }
+
+
+# -- connect buttons (WhatsApp Embedded Signup, Facebook Pages) ----------------------------------------------
+
+
+@frappe.whitelist()
+def whatsapp_signup_setup() -> dict:
+    """What the browser needs to open Meta's WhatsApp sign-in. Admins only; nothing secret."""
+    _guard.admin()
+    return meta_connect.signup_setup()
+
+
+@frappe.whitelist(methods=["POST"])
+def whatsapp_signup_finish(code: str, waba_id: str, phone_number_id: str) -> dict:
+    """Connect the number Meta returned to the caller's shop, then return the updated state."""
+    company = _guard.admin()
+    meta_connect.finish_whatsapp(company, code, str(waba_id or ""), str(phone_number_id or ""))
+    frappe.db.commit()
+    return list_integrations()
+
+
+@frappe.whitelist()
+def facebook_connect() -> str:
+    """The Facebook sign-in address for the caller's shop (Messenger and Instagram)."""
+    company = _guard.admin()
+    return meta_connect.start_facebook(company, frappe.session.user)
+
+
+@frappe.whitelist(methods=["POST"])
+def disconnect(channel: str) -> dict:
+    """Stop using the caller's connections of one channel and forget their tokens."""
+    if channel not in ("whatsapp", "messenger", "instagram"):
+        frappe.throw(frappe._("Unknown channel."))
+    company = _guard.admin()
+    meta_connect.disconnect(company, channel)
+    frappe.db.commit()
+    return list_integrations()
+
+
+def _may_connect(company: str) -> bool:
+    """The signed-in person may connect accounts for this shop: a vendor user for a shop that uses the
+    Commerce Agent, or that shop's own admin."""
+    if _guard._bypass():
+        return company in {c["name"] for c in _guard.vendor_companies()}
+    return _guard.company() == company and _guard.is_admin(company)
+
+
+@frappe.whitelist(methods=["GET"])
+def facebook_callback(code: str | None = None, state: str | None = None, error: str | None = None, **kwargs):
+    """Where Facebook sends the person back after they approve access."""
+    from urllib.parse import quote
+
+    back = "/desk/commerce-ai-integrations"
+
+    def go(query: str):
+        frappe.local.response["type"] = "redirect"
+        frappe.local.response["location"] = f"{back}?{query}"
+
+    if error or not code:
+        return go(
+            "connect_error=" + quote(str(kwargs.get("error_description") or error or "cancelled")[:200])
+        )
+    try:
+        company = meta_connect.state_company(state or "", frappe.session.user)
+        if not _may_connect(company):
+            frappe.throw(frappe._("Only a Commerce Agent admin can do this."), frappe.PermissionError)
+        saved, skipped = meta_connect.finish_facebook(company, code)
+    except (frappe.ValidationError, frappe.PermissionError) as exc:
+        frappe.db.rollback()
+        return go("connect_error=" + quote(str(exc)[:200]))
+    frappe.db.commit()
+    if not saved and skipped:
+        message = frappe._("Already connected to another shop: {0}").format(", ".join(skipped))
+        return go("connect_error=" + quote(message[:200]))
+    extra = "&skipped=" + quote(", ".join(skipped)[:200]) if skipped else ""
+    return go(f"connected={len(saved)}{extra}")

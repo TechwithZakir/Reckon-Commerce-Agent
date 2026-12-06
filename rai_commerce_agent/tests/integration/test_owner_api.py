@@ -317,6 +317,97 @@ class TestOwnerApi(IntegrationTestCase):
             subscription.subscription_info()
         frappe.set_user("Administrator")
 
+    def _fake_meta(self, pages=None):
+        """Meta is faked: a settings dict and a Graph answer. Nothing leaves the test."""
+        from unittest import mock
+
+        from rai_commerce_agent.channels import meta_connect
+
+        platform = {"app_id": "111", "secret": "s", "version": "v0.0", "config_id": "c", "verify_token": "v"}
+
+        def get(url, **kw):
+            if url.endswith("/me/accounts"):
+                return {"data": pages or []}
+            return {"access_token": "SECRET-TOKEN-XYZ"}
+
+        return (
+            mock.patch.object(meta_connect, "_platform", return_value=platform),
+            mock.patch.object(meta_connect, "_get", side_effect=get),
+        )
+
+    def test_connect_whatsapp_is_admin_only_per_shop_and_never_returns_a_token(self):
+        from rai_commerce_agent.platform_api import integrations
+
+        waba, phone = "123456789012345", "109876543210001"
+        platform, graph = self._fake_meta()
+        with platform, graph:
+            frappe.set_user(STAFF["user"])
+            with self.assertRaises(frappe.PermissionError):  # staff may look, not connect
+                integrations.whatsapp_signup_finish("code", waba, phone)
+            frappe.set_user(self.a["user"])
+            state = integrations.whatsapp_signup_finish("code", waba, phone)
+            self.assertEqual(state["whatsapp"]["status"], "connected")
+            self.assertNotIn("SECRET-TOKEN-XYZ", frappe.as_json(state))
+            row = frappe.get_doc(CHANNEL_CONNECTION, f"whatsapp-{phone}")
+            self.assertEqual(row.company, self.a["company"])
+            self.assertTrue(row.webhook_subscribed)
+            frappe.set_user(self.b["user"])
+            with self.assertRaises(frappe.ValidationError):  # the same number cannot belong to shop B
+                integrations.whatsapp_signup_finish("code", waba, phone)
+            with self.assertRaises(frappe.ValidationError):  # ids that are not Meta ids
+                integrations.whatsapp_signup_finish("code", "abc", "12; drop")
+            frappe.set_user(self.a["user"])
+            integrations.disconnect("whatsapp")
+            row.reload()
+            self.assertEqual(row.status, "disconnected")
+            self.assertFalse(row.get_password("token", raise_exception=False))
+        frappe.set_user("Administrator")
+        frappe.delete_doc(CHANNEL_CONNECTION, row.name, force=True, ignore_permissions=True)
+
+    def test_connect_facebook_page_state_is_signed_and_pages_stay_with_their_shop(self):
+        from rai_commerce_agent.channels import meta_connect
+        from rai_commerce_agent.platform_api import integrations
+
+        pages = [
+            {
+                "id": "5550001",
+                "name": "Shop A Page",
+                "access_token": "PAGE-TOKEN",
+                "tasks": ["MESSAGING"],
+                "instagram_business_account": {"id": "5550002", "username": "shop_a_ig"},
+            }
+        ]
+        platform, graph = self._fake_meta(pages)
+        with platform, graph:
+            frappe.set_user(self.a["user"])
+            url = integrations.facebook_connect()
+            state = url.split("state=")[1].split("&")[0]
+            from urllib.parse import unquote
+
+            state = unquote(state)
+            self.assertEqual(meta_connect.state_company(state, self.a["user"]), self.a["company"])
+            frappe.set_user(self.b["user"])
+            with self.assertRaises(
+                frappe.PermissionError
+            ):  # a link started by shop A's admin is useless to B
+                meta_connect.state_company(state, self.b["user"])
+            with self.assertRaises(frappe.PermissionError):
+                meta_connect.state_company(state + "x", self.a["user"])
+            saved, skipped = meta_connect.finish_facebook(self.a["company"], "code")
+            self.assertEqual((len(saved), skipped), (2, []))
+            saved_b, skipped_b = meta_connect.finish_facebook(self.b["company"], "code")
+            self.assertEqual((saved_b, len(skipped_b)), ([], 2))  # B cannot take A's Page or Instagram
+            frappe.set_user(self.a["user"])
+            info = integrations.list_integrations()
+            self.assertEqual(info["messenger"]["accounts"], ["Shop A Page"])
+            self.assertEqual(info["instagram"]["accounts"], ["shop_a_ig"])
+            self.assertNotIn("PAGE-TOKEN", frappe.as_json(info))
+            frappe.set_user(self.b["user"])
+            self.assertFalse(integrations.list_integrations()["messenger"]["connected"])
+        frappe.set_user("Administrator")
+        for name in ("messenger-5550001", "instagram-5550002"):
+            frappe.delete_doc(CHANNEL_CONNECTION, name, force=True, ignore_permissions=True)
+
     def test_vendor_user_chooses_a_real_tenant_and_a_tenant_user_cannot(self):
         from rai_commerce_agent.platform_api import _guard
 
