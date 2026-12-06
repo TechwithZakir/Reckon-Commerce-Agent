@@ -28,5 +28,9 @@ Product name: "Reckon AI - Commerce Agent". AI commerce agent SaaS for shops (Ba
 - Lint: `python -m ruff check . ; python -m ruff format .` (unit tests: `python -m pytest -q`)
 - Frontend (in `frontend/`, Node 20.19+): `npm install`, `npm test`, `npm run build` (writes `public/frontend` and `www/ai.html`, git-ignored in feature branches). The server has Node 18, so never build there. Manual checks: `docs/manual-tests.md`.
 
+## Sites (owner decision, 2026-12-06)
+- Development and testing: `erpdev.reckon.tech`. Final release: `distribution.reckon.tech` (also `app.reckon.tech`). The old `distribution-test.localhost` is retired for new work.
+- As of 2026-12-06 `rai_commerce_agent` is **not installed** on either site (read-only check of `list-apps`). Installing the app, running `migrate` or any write on these shared sites needs the owner's OK first, and `distribution.reckon.tech` is production: nothing is deployed there without an explicit request.
+
 ## Scope (owner decision, 2026-12-03)
 12. Read-only for orders, delivery and payments. Never create or change orders, stock reservations, parcels, courier bookings or payments in the shop's systems. Only pull product, stock, order, delivery and tracking data (store adapters `pull_*`, courier `track` / `parse_webhook` / `normalise`). A customer request that needs a write (order, refund, discount, cancel) becomes a handover to the shop owner. The SDD's order, courier-booking, payment and write-API prompts (2.1, 3.1, 3.2) are out of scope.
