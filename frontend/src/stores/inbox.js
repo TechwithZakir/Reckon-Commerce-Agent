@@ -4,7 +4,12 @@ import { api } from '@/api'
 export const useInbox = defineStore('inbox', {
   state: () => ({
     conversations: [],
-    filter: null, // null = all, or 'ai' | 'human'
+    filter: null, // null = all, or 'ai' | 'human' | 'draft' | 'mine'
+    query: '',
+    page: 0,
+    pageSize: 20,
+    total: 0,
+    draftsWaiting: 0,
     current: null, // { conversation, profile, messages }
     currentName: null,
     loading: false,
@@ -12,7 +17,7 @@ export const useInbox = defineStore('inbox', {
     lastSend: null, // result of the last send, so a refusal can be shown
   }),
   getters: {
-    draftCount: (s) => s.conversations.filter((c) => c.has_draft).length,
+    draftCount: (s) => s.draftsWaiting,
     draft: (s) => (s.current?.messages || []).find((m) => m.status === 'draft') || null,
   },
   actions: {
@@ -25,14 +30,45 @@ export const useInbox = defineStore('inbox', {
         return null
       }
     },
+    filterParams() {
+      const p = {}
+      if (this.filter === 'ai' || this.filter === 'human') p.state = this.filter
+      if (this.filter === 'draft') p.has_draft = 1
+      if (this.filter === 'mine') p.assigned_to = 'me'
+      if (this.query) p.q = this.query
+      return p
+    },
     async loadList() {
       this.loading = true
-      const rows = await this.run(() => api.listConversations(this.filter))
+      const params = this.filterParams()
+      const [rows, total, drafts] = await Promise.all([
+        this.run(() => api.listConversations({ ...params, start: this.page * this.pageSize, limit: this.pageSize })),
+        this.run(() => api.countConversations(params)),
+        this.run(() => api.countConversations({ has_draft: 1 })),
+      ])
+      if (total !== null) this.total = total
+      if (drafts !== null) this.draftsWaiting = drafts
+      if (rows && !rows.length && this.page > 0) {
+        // the last row of the last page went away: step back one page
+        this.page = Math.max(0, Math.ceil(this.total / this.pageSize) - 1)
+        this.loading = false
+        return this.loadList()
+      }
       if (rows) this.conversations = rows
       this.loading = false
     },
     async setFilter(filter) {
       this.filter = filter
+      this.page = 0
+      await this.loadList()
+    },
+    async setQuery(query) {
+      this.query = (query || '').trim()
+      this.page = 0
+      await this.loadList()
+    },
+    async setPage(page) {
+      this.page = Math.max(0, page)
       await this.loadList()
     },
     async open(name) {
@@ -55,6 +91,9 @@ export const useInbox = defineStore('inbox', {
     },
     async takeOver() {
       return this.after(await this.run(() => api.takeOver(this.currentName)))
+    },
+    async assign(user) {
+      return this.after(await this.run(() => api.assignConversation(this.currentName, user || null)))
     },
     async returnToAi() {
       return this.after(await this.run(() => api.returnToAi(this.currentName)))

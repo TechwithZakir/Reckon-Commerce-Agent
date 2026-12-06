@@ -5,8 +5,14 @@
         :conversations="inbox.conversations"
         :selected="name"
         :filter="inbox.filter"
+        :query="inbox.query"
+        :total="inbox.total"
+        :page="inbox.page"
+        :page-size="inbox.pageSize"
         @select="(n) => router.push(`/inbox/${n}`)"
         @filter="inbox.setFilter"
+        @search="inbox.setQuery"
+        @page="inbox.setPage"
       />
     </aside>
     <section class="min-w-0 flex-1" :class="{ 'hidden md:block': !name }">
@@ -20,6 +26,8 @@
         :data="inbox.current"
         :is-admin="session.isAdmin"
         :last-send="inbox.lastSend"
+        :team="team.members"
+        @assign="inbox.assign"
         @take-over="inbox.takeOver()"
         @return-to-ai="inbox.returnToAi()"
         @reply="inbox.reply"
@@ -40,14 +48,19 @@ import ConversationList from '@/components/ConversationList.vue'
 import ConversationThread from '@/components/ConversationThread.vue'
 import CustomerPanel from '@/components/CustomerPanel.vue'
 import { useInbox } from '@/stores/inbox'
+import { useTeam } from '@/stores/team'
 import { useSession } from '@/stores/session'
 
 const props = defineProps({ name: String })
 const router = useRouter()
 const inbox = useInbox()
+const team = useTeam()
 const session = useSession()
 
-onMounted(() => inbox.loadList())
+onMounted(() => {
+  inbox.loadList()
+  team.load()
+})
 watch(
   () => props.name,
   (n) => (n ? inbox.open(n) : inbox.close()),

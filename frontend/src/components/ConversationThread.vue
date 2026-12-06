@@ -7,7 +7,13 @@
           {{ data.conversation.state === 'ai' ? __('AI is handling this') : __('With staff') }}
         </div>
       </div>
-      <div class="flex gap-2">
+      <div class="flex flex-wrap items-center justify-end gap-2">
+        <AssignSelect
+          v-if="data.conversation.state !== 'closed'"
+          :team="team"
+          :model-value="data.conversation.assigned_to"
+          @assign="(u) => $emit('assign', u)"
+        />
         <Button v-if="data.conversation.state === 'ai'" data-test="take-over" @click="$emit('take-over')">
           {{ __('Take over') }}
         </Button>
@@ -62,11 +68,12 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { Button } from 'frappe-ui'
+import AssignSelect from './AssignSelect.vue'
 import DraftCard from './DraftCard.vue'
 import { sendProblem } from '@/utils/format'
 
-const props = defineProps({ data: Object, isAdmin: Boolean, lastSend: Object, busy: Boolean })
-const emit = defineEmits(['take-over', 'return-to-ai', 'reply', 'approve', 'reject'])
+const props = defineProps({ data: Object, isAdmin: Boolean, lastSend: Object, busy: Boolean, team: { type: Array, default: () => [] } })
+const emit = defineEmits(['take-over', 'return-to-ai', 'reply', 'approve', 'reject', 'assign'])
 const text = ref('')
 const problem = computed(() => sendProblem(props.lastSend))
 function send() {

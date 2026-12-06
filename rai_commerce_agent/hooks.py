@@ -7,6 +7,24 @@ app_description = "AI commerce agent for shops, a module of Reckon SaaS Platform
 app_email = ""
 app_license = "Proprietary"
 
+app_logo_url = "/assets/rai_commerce_agent/images/commerce-ai.svg"
+app_icon_url = app_logo_url
+app_icon_title = "eCommerce Agent"
+app_icon_route = "/desk/commerce-ai"
+
+# The desk tile. Tenant users with a Commerce Agent role and vendor users see it.
+add_to_apps_screen = [
+    {
+        "name": app_name,
+        "logo": app_logo_url,
+        "title": "eCommerce Agent",
+        "route": app_icon_route,
+        "desk_route": app_icon_route,
+        "has_permission": "rai_commerce_agent.platform_api.app.check_app_permission",
+        "sequence_id": 30,
+    }
+]
+
 # The platform owns tenant sign-up, plans and subscription; we never create tenants.
 required_apps = ["frappe", "erpnext", "reckon_saas_platform", "crm"]
 

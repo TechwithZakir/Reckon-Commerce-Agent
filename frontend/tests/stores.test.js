@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('@/api', () => ({
   api: {
     listConversations: vi.fn(),
+    countConversations: vi.fn(),
     getConversation: vi.fn(),
     takeOver: vi.fn(),
     returnToAi: vi.fn(),
@@ -31,9 +32,10 @@ beforeEach(() => {
 describe('inbox store', () => {
   it('loads the list with the filter and counts drafts', async () => {
     api.listConversations.mockResolvedValue([{ name: 'C1', has_draft: true }, { name: 'C2', has_draft: false }])
+    api.countConversations.mockResolvedValue(1)
     const s = useInbox()
     await s.setFilter('human')
-    expect(api.listConversations).toHaveBeenCalledWith('human')
+    expect(api.listConversations).toHaveBeenCalledWith({ state: 'human', start: 0, limit: 20 })
     expect(s.draftCount).toBe(1)
   })
 

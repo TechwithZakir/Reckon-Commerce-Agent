@@ -20,13 +20,73 @@ def _page(limit, start) -> tuple[int, int]:
     return max(1, min(int(limit or PAGE), 100)), max(int(start or 0), 0)
 
 
-@frappe.whitelist()
-def list_conversations(state: str | None = None, limit: int = PAGE, start: int = 0) -> list[dict]:
-    company = _guard.staff()
-    limit, start = _page(limit, start)
-    filters = {"company": company}
+def _like(q: str) -> str:
+    return "%" + q.replace("\\", "\\\\").replace("%", r"\%").replace("_", r"\_") + "%"
+
+
+def _filters(company: str, state, assigned_to, has_draft, q) -> dict | None:
+    """Conversation filters for the caller's company, or ``None`` when nothing can match."""
+    filters: dict = {"company": company}
     if state in ("ai", "human", "closed"):
         filters["state"] = state
+    if assigned_to:
+        filters["assigned_to"] = frappe.session.user if assigned_to == "me" else assigned_to
+    names: set | None = None
+    if has_draft:
+        names = set(
+            frappe.get_all(
+                MESSAGE,
+                filters={"company": company, "direction": "outbound", "status": "draft"},
+                pluck="conversation",
+            )
+        )
+    q = (q or "").strip()[:80]
+    if q:
+        like = _like(q)
+        profiles = frappe.get_all(
+            CUSTOMER_PROFILE,
+            filters={"company": company},
+            or_filters=[["customer_name", "like", like], ["phone", "like", like]],
+            pluck="name",
+            limit_page_length=500,
+        )
+        found = set(
+            frappe.get_all(
+                CONVERSATION, filters={"company": company, "profile": ("in", profiles)}, pluck="name"
+            )
+            if profiles
+            else []
+        )
+        found |= set(
+            frappe.get_all(
+                MESSAGE,
+                filters={"company": company, "text": ("like", like), "status": ("not in", HIDDEN_STATUSES)},
+                pluck="conversation",
+                limit_page_length=1000,
+            )
+        )
+        names = found if names is None else names & found
+    if names is not None:
+        if not names:
+            return None
+        filters["name"] = ("in", list(names))
+    return filters
+
+
+@frappe.whitelist()
+def list_conversations(
+    state: str | None = None,
+    limit: int = PAGE,
+    start: int = 0,
+    q: str | None = None,
+    assigned_to: str | None = None,
+    has_draft: int = 0,
+) -> list[dict]:
+    company = _guard.staff()
+    limit, start = _page(limit, start)
+    filters = _filters(company, state, assigned_to, int(has_draft or 0), q)
+    if filters is None:
+        return []
     rows = frappe.get_all(
         CONVERSATION,
         filters=filters,
@@ -54,6 +114,16 @@ def list_conversations(state: str | None = None, limit: int = PAGE, start: int =
         row["last_message"] = last[0].text if last else None
         row["has_draft"] = bool(last and last[0].status == "draft")
     return rows
+
+
+@frappe.whitelist()
+def count_conversations(
+    state: str | None = None, q: str | None = None, assigned_to: str | None = None, has_draft: int = 0
+) -> int:
+    """How many conversations match the same filters as ``list_conversations`` (for the pager)."""
+    company = _guard.staff()
+    filters = _filters(company, state, assigned_to, int(has_draft or 0), q)
+    return 0 if filters is None else frappe.db.count(CONVERSATION, filters)
 
 
 @frappe.whitelist()
@@ -98,6 +168,20 @@ def take_over(name: str) -> dict:
     if conv.state == "closed":
         frappe.throw(_("This conversation is closed."))
     return _set_state(name, company, "human", frappe.session.user)
+
+
+@frappe.whitelist()
+def assign_conversation(name: str, user: str | None = None) -> dict:
+    """Give a conversation to a person of this company (or, with no user, to nobody). It is then with staff."""
+    from rai_commerce_agent.platform_api import team
+
+    company = _guard.staff()
+    conv = _guard.load(CONVERSATION, name, company, ["state"])
+    if conv.state == "closed":
+        frappe.throw(_("This conversation is closed."))
+    if user and not team.is_member(company, user):
+        frappe.throw(_("This person is not on your team."))
+    return _set_state(name, company, "human", user or None)
 
 
 @frappe.whitelist()

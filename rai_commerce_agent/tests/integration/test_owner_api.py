@@ -11,6 +11,7 @@ import frappe
 from frappe.tests import IntegrationTestCase
 
 from rai_commerce_agent.agents import review_report
+from rai_commerce_agent.commerce.importer import import_products
 from rai_commerce_agent.constants import (
     AGENT_ACTION,
     CHANNEL_CONNECTION,
@@ -20,7 +21,8 @@ from rai_commerce_agent.constants import (
     TENANT_SETTINGS,
     USER_ROLE,
 )
-from rai_commerce_agent.platform_api import approvals, inbox, setup
+from rai_commerce_agent.platform_api import app, approvals, inbox, products, setup, team
+from rai_commerce_agent.platform_api import settings as owner_settings
 from rai_commerce_agent.tests.fakes import FakeGraphClient
 from rai_commerce_agent.tests.integration.test_tenant_isolation import TENANTS, _make_tenant
 
@@ -240,6 +242,190 @@ class TestOwnerApi(IntegrationTestCase):
         self.assertEqual(
             review_report.review_report(self.a["company"], today, today)["company"], self.a["company"]
         )
+
+    # -- owner screens: search, filter, pages, team, settings, products ------------
+
+    def _extra_conversation(self, spec, name, phone, text, state="ai", assigned_to=None, draft=False):
+        company = spec["company"]
+        profile = frappe.get_doc(
+            {"doctype": CUSTOMER_PROFILE, "company": company, "phone": phone, "customer_name": name}
+        ).insert(ignore_permissions=True)
+        connection = frappe.db.get_value(CHANNEL_CONNECTION, {"company": company})
+        conv = frappe.get_doc(
+            {
+                "doctype": CONVERSATION,
+                "company": company,
+                "profile": profile.name,
+                "channel_connection": connection,
+                "state": state,
+                "assigned_to": assigned_to,
+            }
+        ).insert(ignore_permissions=True)
+        self._message(conv.name, company, status="received", direction="inbound", text=text)
+        if draft:
+            self._message(conv.name, company, status="draft", text="draft for " + name)
+        return conv.name
+
+    def test_vendor_user_chooses_a_real_tenant_and_a_tenant_user_cannot(self):
+        from rai_commerce_agent.platform_api import _guard
+
+        frappe.set_user("Administrator")
+        frappe.form_dict["company"] = self.b["company"]
+        try:
+            self.assertEqual(_guard.company(), self.b["company"])
+            frappe.form_dict["company"] = "No Such Company"
+            with self.assertRaises(frappe.DoesNotExistError):
+                _guard.company()
+            frappe.set_user(self.a["user"])
+            frappe.form_dict["company"] = self.b["company"]  # a tenant user's own assignment wins
+            self.assertEqual(_guard.company(), self.a["company"])
+        finally:
+            frappe.form_dict.pop("company", None)
+            frappe.set_user("Administrator")
+
+    def test_inbox_search_filters_and_pager_are_per_company(self):
+        a, b = self.a, self.b
+        c1 = self._extra_conversation(
+            a, "Rahim Uddin", "8801711000001", "Do you have blue shirts?", draft=True
+        )
+        c2 = self._extra_conversation(
+            a, "Karim", "8801711000002", "price of the red cap", "human", STAFF["user"]
+        )
+        self._extra_conversation(b, "Rahim Secret", "8801722000001", "blue shirts for B only")
+        frappe.set_user(a["user"])
+        names = lambda **kw: {r.name for r in inbox.list_conversations(**kw)}  # noqa: E731
+        self.assertEqual(names(q="rahim"), {c1})  # B's "Rahim Secret" never shows
+        self.assertEqual(names(q="8801711000002"), {c2})
+        self.assertEqual(names(q="blue shirts"), {c1})
+        self.assertEqual(names(q="no such thing"), set())
+        self.assertEqual(names(q="%"), set())  # a wildcard is text, not a pattern
+        self.assertEqual(names(has_draft=1), {c1})
+        self.assertEqual(names(state="human"), {c2})
+        self.assertEqual(names(assigned_to=STAFF["user"]), {c2})
+        self.assertEqual(names(q="rahim", has_draft=1, state="ai"), {c1})
+        self.assertEqual(inbox.count_conversations(q="rahim"), 1)
+        self.assertEqual(inbox.count_conversations(), len(names()))
+        everything = [r.name for r in inbox.list_conversations()]
+        paged = []
+        for start in range(0, len(everything) + 2, 2):
+            paged += [r.name for r in inbox.list_conversations(limit=2, start=start)]
+        self.assertEqual(paged, everything)  # pages join up with no gap or repeat
+        frappe.set_user(STAFF["user"])
+        self.assertEqual({r.name for r in inbox.list_conversations(assigned_to="me")}, {c2})
+
+    def test_assign_conversation_only_to_own_team(self):
+        frappe.set_user(self.a["user"])
+        self.assertEqual({p["user"] for p in team.list_team()} >= {self.a["user"], STAFF["user"]}, True)
+        self.assertNotIn(self.b["user"], {p["user"] for p in team.list_team()})
+        result = inbox.assign_conversation(self.conv_a, STAFF["user"])
+        self.assertEqual((result["state"], result["assigned_to"]), ("human", STAFF["user"]))
+        with self.assertRaises(frappe.ValidationError):
+            inbox.assign_conversation(self.conv_a, self.b["user"])  # another company's person
+        with self.assertRaises(frappe.ValidationError):
+            inbox.assign_conversation(self.conv_a, "nobody@example.com")
+        with self.assertRaises(frappe.DoesNotExistError):
+            inbox.assign_conversation(self.conv_b, STAFF["user"])  # another company's conversation
+        self.assertEqual(inbox.assign_conversation(self.conv_a, None)["assigned_to"], None)
+        self.assertEqual(next(p for p in team.list_team() if p["user"] == STAFF["user"])["role"], "user")
+        frappe.set_user("Guest")
+        with self.assertRaises(frappe.PermissionError):
+            team.list_team()
+
+    def test_settings_are_admin_only_allow_listed_and_per_company(self):
+        frappe.set_user(STAFF["user"])
+        with self.assertRaises(frappe.PermissionError):
+            owner_settings.get_settings()
+        with self.assertRaises(frappe.PermissionError):
+            owner_settings.save_settings({"owner_phone": "+8801700000009"})
+        frappe.set_user(self.a["user"])
+        before_b = frappe.db.get_value(TENANT_SETTINGS, self.b["company"], ["owner_phone", "kill_switch"])
+        saved = owner_settings.save_settings(
+            {
+                "return_policy": "7 days",
+                "owner_phone": "+880 1700-000009",
+                "default_language": "en",
+                "kill_switch": 1,
+            }
+        )
+        self.assertEqual(saved["values"]["return_policy"], "7 days")
+        self.assertEqual(saved["values"]["kill_switch"], 1)
+        self.assertEqual(
+            frappe.db.get_value(TENANT_SETTINGS, self.b["company"], ["owner_phone", "kill_switch"]), before_b
+        )
+        for bad in (
+            {"autonomy_mode": "live"},
+            {"daily_ai_budget_micro": 99},
+            {"company": self.b["company"]},
+            {"owner_phone": "call me"},
+            {"default_language": "fr"},
+            {"selling_price_list": "Standard Selling"},
+            {"return_policy": "x" * 2001},
+        ):
+            with self.assertRaises(frappe.ValidationError, msg=str(bad)):
+                owner_settings.save_settings(bad)
+        self.assertEqual(frappe.db.get_value(TENANT_SETTINGS, self.a["company"], "autonomy_mode"), "shadow")
+        owner_settings.save_settings({"kill_switch": 0})
+
+    def test_products_list_search_count_and_dry_run_are_per_company(self):
+        lists = {}
+        for spec in (self.a, self.b):
+            name = f"RAI UI List {spec['company']}"
+            if not frappe.db.exists("Price List", name):
+                frappe.get_doc(
+                    {
+                        "doctype": "Price List",
+                        "price_list_name": name,
+                        "currency": "BDT",
+                        "selling": 1,
+                        "enabled": 1,
+                        "rd_company": spec["company"],
+                    }  # fmt: skip
+                ).insert(ignore_permissions=True)
+            frappe.db.set_value(TENANT_SETTINGS, spec["company"], "selling_price_list", name)
+            lists[spec["company"]] = name
+        codes = ("RAI-UI-A1", "RAI-UI-A2", "RAI-UI-A3", "RAI-UI-B1")
+        try:
+            rows_a = "item_code,item_name,price\nRAI-UI-A1,Alpha Shirt,100\nRAI-UI-A2,Alpha Cap,200\nRAI-UI-A3,Zulu Shoe,300\n"
+            self.assertEqual(import_products(self.a["company"], rows_a).created, 3)
+            self.assertEqual(
+                import_products(
+                    self.b["company"], "item_code,item_name,price\nRAI-UI-B1,Alpha Secret,50\n"
+                ).created,
+                1,
+            )
+            frappe.set_user(self.a["user"])
+            listed = products.list_products()
+            self.assertEqual([p["item_code"] for p in listed], ["RAI-UI-A2", "RAI-UI-A1", "RAI-UI-A3"])
+            self.assertEqual(products.count_products(), 3)
+            self.assertEqual([p["item_code"] for p in products.list_products(q="shirt")], ["RAI-UI-A1"])
+            self.assertEqual(products.count_products(q="alpha"), 2)  # B's "Alpha Secret" is not counted
+            self.assertEqual(
+                [p["item_code"] for p in products.list_products(limit=2, start=2)], ["RAI-UI-A3"]
+            )
+            self.assertEqual(listed[2]["price"], 300)
+            # a dry run reports, and keeps nothing
+            report = app.import_products_csv(
+                "item_code,item_name,price\nRAI-UI-A9,New Thing,10\nRAI-UI-A1,Alpha Shirt,150\n,bad,1\n",
+                dry_run=1,
+            )
+            self.assertEqual((report["created"], report["updated"], report["rejected"]), (1, 1, 1))
+            self.assertFalse(frappe.db.exists("Item", "RAI-UI-A9"))
+            self.assertEqual(products.list_products(q="shirt")[0]["price"], 100)
+            frappe.set_user(STAFF["user"])
+            self.assertEqual(products.count_products(), 3)  # staff may read
+            with self.assertRaises(frappe.PermissionError):
+                app.import_products_csv("item_code,item_name,price\nX,Y,1\n", dry_run=1)
+        finally:
+            frappe.set_user("Administrator")
+            frappe.db.delete("Item Price", {"item_code": ("in", codes)})
+            for code in (*codes, "RAI-UI-A9"):
+                if frappe.db.exists("Item", code):
+                    frappe.delete_doc("Item", code, force=True, ignore_permissions=True)
+            for spec in (self.a, self.b):
+                frappe.db.set_value(TENANT_SETTINGS, spec["company"], "selling_price_list", None)
+            for name in lists.values():
+                if frappe.db.exists("Price List", name):
+                    frappe.delete_doc("Price List", name, force=True, ignore_permissions=True)
 
     # -- isolation ----------------------------------------------------------
 

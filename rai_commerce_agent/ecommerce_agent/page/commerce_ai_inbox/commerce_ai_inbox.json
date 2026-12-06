@@ -1,0 +1,23 @@
+{
+ "doctype": "Page",
+ "icon": "inbox",
+ "module": "eCommerce Agent",
+ "name": "commerce-ai-inbox",
+ "page_name": "commerce-ai-inbox",
+ "roles": [
+  {
+   "role": "Commerce Agent Admin"
+  },
+  {
+   "role": "Commerce Agent User"
+  },
+  {
+   "role": "Reckon Vendor Superuser"
+  },
+  {
+   "role": "System Manager"
+  }
+ ],
+ "standard": "Yes",
+ "title": "Inbox"
+}

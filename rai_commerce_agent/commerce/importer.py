@@ -32,9 +32,14 @@ class ImportReport:
         self.problems.append(asdict(RowProblem(row, problem)))
 
 
-def import_products(company: str, csv_text: str | bytes) -> ImportReport:
-    """Create or update this company's items and prices from CSV text."""
+def import_products(company: str, csv_text: str | bytes, dry_run: bool = False) -> ImportReport:
+    """Create or update this company's items and prices from CSV text.
+
+    ``dry_run`` does everything, so every row meets the same checks, and then undoes it all: the report shows
+    what an import would do, and nothing is kept or logged.
+    """
     with tenant_context(company):
+        frappe.db.savepoint("rai_import_all")
         report = ImportReport()
         parsed = parse_csv(csv_text)
         for problem in parsed.problems:
@@ -66,6 +71,10 @@ def import_products(company: str, csv_text: str | bytes) -> ImportReport:
                 frappe.db.rollback(save_point="rai_import_row")
                 frappe.log_error(title="RAI product import row failed")
                 report.reject(row, f"Could not save this row ({type(exc).__name__}).")
+
+        if dry_run:
+            frappe.db.rollback(save_point="rai_import_all")
+            return report
 
         status = "ok" if not report.rejected else ("partial" if report.created + report.updated else "failed")
         sync_log.write(
