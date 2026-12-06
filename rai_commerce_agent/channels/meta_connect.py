@@ -130,24 +130,27 @@ def _frappe():
     return frappe
 
 
-def _platform() -> dict:
-    """The vendor's Meta app. Throws, in plain words, while any part is missing."""
+def _platform_values() -> dict:
+    """The vendor's Meta app settings as they stand (any part may be empty). Never throws."""
     frappe = _frappe()
     from rai_commerce_agent.constants import PLATFORM_SETTINGS
 
     settings = frappe.get_single(PLATFORM_SETTINGS)
-    secret = settings.get_password("meta_app_secret", raise_exception=False) or ""
-    version = (settings.graph_api_version or "").strip()
-    app_id = (settings.meta_app_id or "").strip()
-    if not (app_id and secret and version):
-        frappe.throw(frappe._("Reckon has not set up the Meta app yet. Ask your Reckon contact."))
     return {
-        "app_id": app_id,
-        "secret": secret,
-        "version": version,
+        "app_id": (settings.meta_app_id or "").strip(),
+        "secret": settings.get_password("meta_app_secret", raise_exception=False) or "",
+        "version": (settings.graph_api_version or "").strip(),
         "config_id": (settings.whatsapp_signup_config_id or "").strip(),
         "verify_token": settings.get_password("meta_verify_token", raise_exception=False) or "",
     }
+
+
+def _platform() -> dict:
+    """The vendor's Meta app. Throws, in plain words, while any part is missing."""
+    values = _platform_values()
+    if not (values["app_id"] and values["secret"] and values["version"]):
+        _frappe().throw(_frappe()._("Reckon has not set up the Meta app yet. Ask your Reckon contact."))
+    return values
 
 
 def signup_setup() -> dict:
@@ -160,11 +163,8 @@ def signup_setup() -> dict:
 
 def ready() -> bool:
     """Whether the vendor has set up the Meta app (the id, the secret and the Graph version)."""
-    try:
-        _platform()
-    except _frappe().ValidationError:
-        return False
-    return True
+    values = _platform_values()
+    return bool(values["app_id"] and values["secret"] and values["version"])
 
 
 def redirect_uri() -> str:
