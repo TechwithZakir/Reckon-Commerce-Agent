@@ -1,6 +1,6 @@
 <template>
   <div class="mx-auto max-w-4xl space-y-6 p-4 md:p-6">
-    <h1 class="text-xl font-semibold text-gray-900">{{ __('Command Center') }}</h1>
+    <h1 class="text-xl font-semibold text-ink-gray-9">{{ __('Command Center') }}</h1>
     <p v-if="approvals.error" class="text-sm text-red-700" data-test="error">{{ approvals.error }}</p>
 
     <SetupChecklist v-if="session.isAdmin" :status="approvals.setup" />
@@ -16,12 +16,12 @@
 
     <section>
       <div class="mb-2 flex items-center justify-between">
-        <h2 class="font-medium text-gray-900">{{ __('Needs your approval') }}</h2>
+        <h2 class="font-medium text-ink-gray-9">{{ __('Needs your approval') }}</h2>
         <Button v-if="session.isAdmin && approvals.lowRiskCount" data-test="bulk" @click="approvals.bulkApprove()">
           {{ __('Approve all low-risk ({0})', [approvals.lowRiskCount]) }}
         </Button>
       </div>
-      <p v-if="!approvals.actions.length" class="text-sm text-gray-600" data-test="empty">
+      <p v-if="!approvals.actions.length" class="text-sm text-ink-gray-6" data-test="empty">
         {{ __('Nothing needs your approval right now.') }}
       </p>
       <div class="space-y-3">

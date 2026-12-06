@@ -1,12 +1,12 @@
 <template>
   <section v-if="status && status.done < status.total" class="rounded-lg border border-amber-200 bg-amber-50 p-4" data-test="setup">
-    <h2 class="font-medium text-gray-900">{{ __('Finish setting up ({0} of {1} done)', [status.done, status.total]) }}</h2>
-    <p class="mt-1 text-xs text-gray-600">{{ __('Your Reckon contact completes these with you before the first customer messages.') }}</p>
+    <h2 class="font-medium text-ink-gray-9">{{ __('Finish setting up ({0} of {1} done)', [status.done, status.total]) }}</h2>
+    <p class="mt-1 text-xs text-ink-gray-6">{{ __('Your Reckon contact completes these with you before the first customer messages.') }}</p>
     <ul class="mt-3 space-y-1 text-sm">
       <li v-for="i in status.items" :key="i.key" :data-test="'setup-' + i.key" :data-done="i.done">
         <span :class="i.done ? 'text-green-700' : 'text-amber-800'">{{ i.done ? '✓' : '○' }}</span>
         {{ label(i.key) }}
-        <span v-if="!i.done && i.key === 'policies' && i.detail" class="text-xs text-gray-600">
+        <span v-if="!i.done && i.key === 'policies' && i.detail" class="text-xs text-ink-gray-6">
           ({{ missingPolicies(i.detail) }})
         </span>
       </li>

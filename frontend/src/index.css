@@ -3,3 +3,14 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Native form controls follow the theme (the desk can be dark). */
+html { color-scheme: light; }
+html[data-theme='dark'] { color-scheme: dark; }
+input, select, textarea {
+  background-color: var(--surface-gray-1);
+  color: var(--text-ink-gray-9);
+  border-color: var(--outline-gray-2);
+}
+input::placeholder, textarea::placeholder { color: var(--text-ink-gray-4); }
+body { color: var(--text-ink-gray-9); }

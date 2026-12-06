@@ -1,9 +1,9 @@
 <template>
   <div class="flex h-full flex-col">
-    <header class="flex items-center justify-between border-b border-gray-200 px-4 py-3">
+    <header class="flex items-center justify-between border-b border-outline-gray-1 px-4 py-3">
       <div>
-        <div class="font-medium text-gray-900">{{ data.profile?.customer_name }}</div>
-        <div class="text-xs text-gray-600" data-test="state">
+        <div class="font-medium text-ink-gray-9">{{ data.profile?.customer_name }}</div>
+        <div class="text-xs text-ink-gray-6" data-test="state">
           {{ data.conversation.state === 'ai' ? __('AI is handling this') : __('With staff') }}
         </div>
       </div>
@@ -36,7 +36,7 @@
         <div v-else class="my-2 flex" :class="m.direction === 'inbound' ? 'justify-start' : 'justify-end'">
           <div
             class="max-w-[80%] whitespace-pre-wrap rounded-lg px-3 py-2 text-sm"
-            :class="m.direction === 'inbound' ? 'bg-gray-100 text-gray-900' : 'bg-blue-600 text-white'"
+            :class="m.direction === 'inbound' ? 'bg-surface-gray-2 text-ink-gray-9' : 'bg-blue-600 text-white'"
             data-test="bubble"
           >
             {{ m.text || `[${m.type}]` }}
@@ -50,12 +50,12 @@
 
     <p v-if="problem" class="mx-4 mb-2 rounded bg-red-50 p-2 text-sm text-red-700" data-test="problem">{{ problem }}</p>
 
-    <footer v-if="data.conversation.state === 'human'" class="border-t border-gray-200 p-3">
+    <footer v-if="data.conversation.state === 'human'" class="border-t border-outline-gray-1 p-3">
       <textarea
         v-model="text"
         rows="2"
         data-test="reply-text"
-        class="w-full rounded border border-gray-300 p-2 text-sm"
+        class="w-full rounded border border-outline-gray-2 p-2 text-sm"
         :placeholder="__('Type a reply')"
       />
       <div class="mt-2 flex justify-end">

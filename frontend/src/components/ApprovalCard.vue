@@ -1,21 +1,21 @@
 <template>
-  <div class="rounded-lg border border-gray-200 bg-white p-4" data-test="approval">
+  <div class="rounded-lg border border-outline-gray-1 bg-surface-white p-4" data-test="approval">
     <div class="flex items-center justify-between">
-      <span class="text-xs uppercase text-gray-500">{{ action.kind }}</span>
+      <span class="text-xs uppercase text-ink-gray-5">{{ action.kind }}</span>
       <span class="rounded px-2 py-0.5 text-xs" :class="riskClass" data-test="risk">{{ action.risk }}</span>
     </div>
-    <p class="mt-2 text-sm text-gray-900">{{ action.summary }}</p>
-    <p class="mt-1 text-xs text-gray-500" data-test="expiry">{{ expiryText }}</p>
+    <p class="mt-2 text-sm text-ink-gray-9">{{ action.summary }}</p>
+    <p class="mt-1 text-xs text-ink-gray-5" data-test="expiry">{{ expiryText }}</p>
     <div v-if="isAdmin && left" class="mt-3 flex flex-wrap gap-2">
       <Button variant="solid" data-test="approve" @click="$emit('approve')">{{ __('Approve') }}</Button>
       <Button data-test="edit" @click="editing = !editing">{{ __('Edit') }}</Button>
       <Button theme="red" data-test="reject" @click="$emit('reject')">{{ __('Reject') }}</Button>
     </div>
     <div v-if="editing" class="mt-3">
-      <textarea v-model="payload" rows="3" data-test="payload" class="w-full rounded border border-gray-300 p-2 font-mono text-xs" />
+      <textarea v-model="payload" rows="3" data-test="payload" class="w-full rounded border border-outline-gray-2 p-2 font-mono text-xs" />
       <Button class="mt-2" data-test="save" @click="save">{{ __('Save details') }}</Button>
     </div>
-    <p v-if="!isAdmin" class="mt-2 text-xs text-gray-600">{{ __('An admin has to decide this.') }}</p>
+    <p v-if="!isAdmin" class="mt-2 text-xs text-ink-gray-6">{{ __('An admin has to decide this.') }}</p>
   </div>
 </template>
 

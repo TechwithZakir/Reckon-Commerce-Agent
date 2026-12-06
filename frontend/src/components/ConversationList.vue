@@ -1,22 +1,22 @@
 <template>
   <div class="flex h-full flex-col">
-    <div class="border-b border-gray-200 p-2">
+    <div class="border-b border-outline-gray-1 p-2">
       <SearchBox :model-value="query" :placeholder="__('Search name, phone or message')" @search="(q) => $emit('search', q)" />
     </div>
-    <div class="flex gap-1 overflow-x-auto border-b border-gray-200 p-2" role="tablist">
+    <div class="flex gap-1 overflow-x-auto border-b border-outline-gray-1 p-2" role="tablist">
       <button
         v-for="f in filters"
         :key="f.key ?? 'all'"
         role="tab"
         :data-test="`filter-${f.key ?? 'all'}`"
         class="whitespace-nowrap rounded px-3 py-1 text-sm"
-        :class="filter === f.key ? 'bg-gray-900 text-white' : 'text-gray-700 hover:bg-gray-100'"
+        :class="filter === f.key ? 'bg-surface-selected text-ink-gray-9 font-semibold' : 'text-ink-gray-7 hover:bg-surface-gray-2'"
         @click="$emit('filter', f.key)"
       >
         {{ f.label }}
       </button>
     </div>
-    <p v-if="!conversations.length" class="p-4 text-sm text-gray-600" data-test="empty">
+    <p v-if="!conversations.length" class="p-4 text-sm text-ink-gray-6" data-test="empty">
       {{ __('No conversations found.') }}
     </p>
     <ul class="flex-1 overflow-y-auto">
@@ -24,12 +24,12 @@
         v-for="c in conversations"
         :key="c.name"
         data-test="conversation"
-        class="cursor-pointer border-b border-gray-100 px-3 py-3 hover:bg-gray-50"
-        :class="{ 'bg-gray-100': c.name === selected }"
+        class="cursor-pointer border-b border-outline-gray-1 px-3 py-3 hover:bg-surface-gray-1"
+        :class="{ 'bg-surface-gray-2': c.name === selected }"
         @click="$emit('select', c.name)"
       >
         <div class="flex items-center justify-between">
-          <span class="font-medium text-gray-900">{{ c.customer_name || c.phone }}</span>
+          <span class="font-medium text-ink-gray-9">{{ c.customer_name || c.phone }}</span>
           <span v-if="c.has_draft" class="rounded bg-amber-100 px-2 py-0.5 text-xs text-amber-800" data-test="draft-badge">
             {{ __('Draft waiting') }}
           </span>
@@ -37,10 +37,10 @@
             {{ __('With staff') }}
           </span>
         </div>
-        <div class="mt-1 truncate text-sm text-gray-600">{{ c.last_message }}</div>
+        <div class="mt-1 truncate text-sm text-ink-gray-6">{{ c.last_message }}</div>
       </li>
     </ul>
-    <Pager :total="total" :page="page" :page-size="pageSize" class="border-t border-gray-200" @page="(p) => $emit('page', p)" />
+    <Pager :total="total" :page="page" :page-size="pageSize" class="border-t border-outline-gray-1" @page="(p) => $emit('page', p)" />
   </div>
 </template>
 

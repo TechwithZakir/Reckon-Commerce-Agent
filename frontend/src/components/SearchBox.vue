@@ -4,7 +4,7 @@
       v-model="text"
       type="search"
       data-test="search"
-      class="w-full rounded border border-gray-300 px-3 py-2 text-sm"
+      class="w-full rounded border border-outline-gray-2 px-3 py-2 text-sm"
       :placeholder="placeholder"
       :aria-label="placeholder"
       @input="schedule"

@@ -1,5 +1,5 @@
 <template>
-  <div v-if="total > 0" class="flex items-center justify-between gap-2 px-3 py-2 text-sm text-gray-700" data-test="pager">
+  <div v-if="total > 0" class="flex items-center justify-between gap-2 px-3 py-2 text-sm text-ink-gray-7" data-test="pager">
     <span data-test="range">{{ __('{0}–{1} of {2}', [from, to, total]) }}</span>
     <span class="flex gap-1">
       <Button size="sm" data-test="prev" :disabled="page <= 0" @click="$emit('page', page - 1)">{{ __('Previous') }}</Button>

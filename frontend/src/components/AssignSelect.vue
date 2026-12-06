@@ -1,9 +1,9 @@
 <template>
-  <label class="flex items-center gap-2 text-xs text-gray-600">
+  <label class="flex items-center gap-2 text-xs text-ink-gray-6">
     {{ __('Assigned to') }}
     <select
       data-test="assign"
-      class="rounded border border-gray-300 px-2 py-1 text-sm text-gray-900"
+      class="rounded border border-outline-gray-2 px-2 py-1 text-sm text-ink-gray-9"
       :value="modelValue || ''"
       :disabled="disabled"
       @change="$emit('assign', $event.target.value || null)"

@@ -6,9 +6,9 @@
       v-model="text"
       rows="4"
       data-test="draft-text"
-      class="w-full rounded border border-gray-300 p-2 text-sm"
+      class="w-full rounded border border-outline-gray-2 p-2 text-sm"
     />
-    <p v-else class="whitespace-pre-wrap text-sm text-gray-900" data-test="draft-body">{{ message.text }}</p>
+    <p v-else class="whitespace-pre-wrap text-sm text-ink-gray-9" data-test="draft-body">{{ message.text }}</p>
     <div v-if="isAdmin" class="mt-3 flex flex-wrap gap-2">
       <Button variant="solid" :loading="busy" data-test="approve" @click="$emit('approve', editing ? text : undefined)">
         {{ editing ? __('Send edited reply') : __('Approve and send') }}
@@ -17,7 +17,7 @@
       <Button v-else @click="editing = false">{{ __('Cancel edit') }}</Button>
       <Button theme="red" data-test="reject" @click="$emit('reject')">{{ __('Reject') }}</Button>
     </div>
-    <p v-else class="mt-2 text-xs text-gray-600" data-test="admin-only">
+    <p v-else class="mt-2 text-xs text-ink-gray-6" data-test="admin-only">
       {{ __('An admin has to approve this reply.') }}
     </p>
   </div>

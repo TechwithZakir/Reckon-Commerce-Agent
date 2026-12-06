@@ -1,14 +1,14 @@
 <template>
-  <section class="rounded-lg border border-gray-200 bg-white p-4" data-test="import">
-    <h2 class="font-medium text-gray-900">{{ __('Import products from a CSV file') }}</h2>
-    <p class="mt-1 text-xs text-gray-600">
+  <section class="rounded-lg border border-outline-gray-1 bg-surface-white p-4" data-test="import">
+    <h2 class="font-medium text-ink-gray-9">{{ __('Import products from a CSV file') }}</h2>
+    <p class="mt-1 text-xs text-ink-gray-6">
       {{ __('Columns: item_code, item_name, price (required); aliases, item_group, uom, description (optional). Separate aliases with | or ;') }}
     </p>
     <input type="file" accept=".csv,text/csv" class="mt-3 block w-full text-sm" data-test="file" @change="pick" />
     <textarea
       v-model="csv"
       rows="5"
-      class="mt-2 w-full rounded border border-gray-300 p-2 font-mono text-xs"
+      class="mt-2 w-full rounded border border-outline-gray-2 p-2 font-mono text-xs"
       data-test="csv"
       :placeholder="__('or paste the CSV here')"
     />
@@ -17,7 +17,7 @@
       <Button variant="solid" data-test="commit" :disabled="busy || !csv.trim()" @click="$emit('commit', csv)">{{ __('Import') }}</Button>
     </div>
     <div v-if="report" class="mt-3 text-sm" data-test="report">
-      <p class="font-medium text-gray-900" data-test="report-title">
+      <p class="font-medium text-ink-gray-9" data-test="report-title">
         {{ report.dry_run ? __('Check result (nothing was saved)') : __('Import finished') }}
       </p>
       <p data-test="report-counts">
