@@ -14,3 +14,7 @@ input, select, textarea {
 }
 input::placeholder, textarea::placeholder { color: var(--text-ink-gray-4); }
 body { color: var(--text-ink-gray-9); }
+
+body { font-family: var(--aura-font, inherit); }
+h1, h2, h3 { font-family: var(--aura-font-head, var(--aura-font, inherit)); }
+code, pre, .font-mono { font-family: var(--aura-font-mono, ui-monospace, monospace); }

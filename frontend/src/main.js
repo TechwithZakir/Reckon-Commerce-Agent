@@ -22,6 +22,16 @@ if (window.self !== window.top) {
     const sync = () => { document.documentElement.dataset.theme = desk.dataset.theme || 'light' }
     sync()
     new MutationObserver(sync).observe(desk, { attributes: true, attributeFilter: ['data-theme'] })
+    // Same typeface as the desk's Reckon Aura theme (it loads Geist and Sora from Google Fonts).
+    const deskStyle = window.parent.getComputedStyle(desk)
+    ;['--aura-font', '--aura-font-head', '--aura-font-mono'].forEach((v) => {
+      const value = deskStyle.getPropertyValue(v).trim()
+      if (value) document.documentElement.style.setProperty(v, value)
+    })
+    const fonts = document.createElement('link')
+    fonts.rel = 'stylesheet'
+    fonts.href = 'https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap'
+    document.head.appendChild(fonts)
     document.documentElement.style.background = 'transparent'
     document.body.style.background = 'transparent'
   } catch (e) { /* different origin: keep the default theme */ }
