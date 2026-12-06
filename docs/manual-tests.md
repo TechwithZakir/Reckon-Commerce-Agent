@@ -28,3 +28,14 @@ The build writes `rai_commerce_agent/public/frontend/` and `rai_commerce_agent/w
 | 14 | Sign in as shop B in the other window | None of shop A's conversations, drafts or approvals appear, and no live event from shop A reaches shop B |
 | 15 | Switch the user's language to Bangla and reload | Menu, buttons and messages are in Bangla (needs native review) |
 | 16 | Phone width | One pane at a time: list, then thread with "Back to inbox"; nothing overflows sideways |
+
+## Desk pages (eCommerce Agent, 2026-12-06)
+Run on `erpdev.reckon.tech` in the dark and the light theme, at desktop, 768 and 375 pixels wide.
+1. **Home, Dashboard, Integrations, Subscription and team** open from the sidebar and look like the rest of the desk; the old modules (Tenancy, Channels, Agents, Commerce, Billing) are absent from the Modules menu and present under Advanced.
+2. **Inbox, Products, Settings** (embedded app) follow the theme and the Aura fonts; switching the theme changes them without a reload.
+3. **Dashboard** periods (7, 30, 90 days) change the numbers; a quiet shop shows zeros, not blanks.
+4. **Integrations**: each tile opens its panel; "Copy a message for your IT person" copies text; Shopify, WooCommerce, BigCommerce and Courier say "Coming later".
+5. **Connect (needs the vendor's Meta app and a test phone or Page):** as shop A admin press Connect WhatsApp; the tile turns Connected and the connection appears under Advanced, Channel connections. As shop B admin try the same number: refused. As shop A staff: no Connect button. Disconnect removes the token. Connect a test Facebook Page: Messenger and Instagram tiles show it ("replies coming later").
+6. **Subscription and team**: shows plan, status, price and paid-until; both links open the platform's pages (Team only for company admins).
+7. **Company picker** (vendor user only): choosing another shop changes every page; a shop user never sees it.
+
