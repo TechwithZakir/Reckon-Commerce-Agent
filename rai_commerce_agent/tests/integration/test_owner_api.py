@@ -116,7 +116,9 @@ class TestOwnerApi(IntegrationTestCase):
         ).insert(ignore_permissions=True)
         return conv.name, connection
 
-    def _message(self, conversation, company, status="draft", direction="outbound", text="hello"):
+    def _message(
+        self, conversation, company, status="draft", direction="outbound", text="hello", sent_by="ai"
+    ):
         return (
             frappe.get_doc(
                 {
@@ -126,7 +128,7 @@ class TestOwnerApi(IntegrationTestCase):
                     "direction": direction,
                     "type": "text",
                     "text": text,
-                    "sent_by": "ai",
+                    "sent_by": sent_by,
                     "status": status,
                 }
             )
@@ -269,7 +271,14 @@ class TestOwnerApi(IntegrationTestCase):
     def test_dashboard_and_integrations_are_per_company_and_hide_secrets(self):
         from rai_commerce_agent.platform_api import dashboard, integrations
 
-        self._message(self.conv_a, self.a["company"], status="received", direction="inbound", text="hi a")
+        self._message(
+            self.conv_a,
+            self.a["company"],
+            status="received",
+            direction="inbound",
+            text="hi a",
+            sent_by="customer",
+        )
         frappe.db.commit()
         frappe.set_user(self.a["user"])
         a = dashboard.dashboard(days=7)
