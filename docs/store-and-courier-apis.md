@@ -4,7 +4,7 @@ Status: **for owner approval. No adapter code is written.** Read from official p
 
 Short result:
 - **Shopify, WooCommerce, BigCommerce:** documented well enough to build read-only product, stock and order pulls. Open questions below (Shopify key creation changed; WooCommerce tracking; BigCommerce webhook signature).
-- **Steadfast, Pathao, RedX: no public documentation could be read.** Their pages are either login-only or render no text. **I will not build these three adapters** until you send each courier's API document (or merchant sandbox access).
+- **RedX and Steadfast: official documentation read (section 4).** Both lack a full status list; Steadfast has no webhook. **Pathao: nothing official read; no adapter until you send its merchant API document.**
 - Model test button: uses our existing provider adapters (`docs/providers.md`); no new provider facts needed.
 
 ## 1. Shopify (shopify.dev)
@@ -64,13 +64,36 @@ Pages: api-accounts, rate-limits, REST overview, webhooks overview and https, ge
 
 ## 4. Couriers: Steadfast, Pathao, RedX
 
-| Courier | Result |
-|---------|--------|
-| Steadfast | NOT FOUND. Public pages only say an API exists ("push orders ... and read the status back", S). `portal.packzy.com` shows a placeholder; `portal.steadfast.com.bd` does not resolve. The public tracker takes a tracking link or code from the SMS. No base URL, auth, tracking endpoint, statuses, webhook or error format. |
-| Pathao | NOT FOUND. `merchant.pathao.com/courier/developer-api` returned only a title (the page renders in the browser). No base URL, auth flow, statuses or webhook facts. |
-| RedX | NOT FOUND. `redx.com.bd` pages returned no text; `openapi.redx.com.bd` returned 404. |
+Rule (SDD section 9): adapters use only the courier's own merchant API document; community libraries are not a source for field names. So Pathao's and Steadfast's third-party GitHub packages you sent are **not used as facts**.
 
-**What I need from you for each courier you want built:** the official API document (PDF or link you can open), the base URLs (sandbox and production), how a read-only credential is made, the tracking/status call with an example, the full status list, and the webhook signature rule. Until then no courier adapter and no `RAI Parcel` updates from couriers are built; the parcel status table design (fixed statuses from rule 9) can be built and tested with fixtures.
+### 4.1 RedX (read 2026-12-06 from RedX's own page https://redx.com.bd/developer-api/)
+| Item | Fact (V = from the page) |
+|------|------|
+| Base URLs | V: sandbox `sandbox.redx.com.bd/v1.0.0-beta`; production `openapi.redx.com.bd/v1.0.0-beta`. Tokens are issued by a "Request token" button for each environment (we did not click it). |
+| Auth | V: header `API-ACCESS-TOKEN: Bearer {{jwt_token}}`. |
+| Track | V: `GET /parcel/track/<:parcel_id>` returns `tracking`: list of `message_en`, `message_bn`, `time` (ISO 8601). No status code in these entries. |
+| Parcel info | V: `GET /parcel/info/<:tracking_id>` returns `parcel` with `status` (sample `pickup-pending`), `tracking_id`, `merchant_invoice_id`, `charge`, `cash_collection_amount`, `created_at`, `delivery_type`. |
+| Webhook | V: POST JSON to the merchant URL; credentials go in the **query string** (no signature header documented). Body: `tracking_number`, `timestamp`, `status`, `message_en`, `message_bn`, `invoice_number`, `delivery_type`. |
+| Webhook statuses | V: `ready-for-delivery`, `delivery-in-progress`, `delivered`, `agent-hold`, `agent-returning`, `returned`, `agent-area-change`, `paid`. Info status `pickup-pending` seen in a sample only. The page does not say it is the full list of `parcel.status` values. |
+| Not read-only | create parcel, update/cancel, pickup store, charge calculator exist: **we do not use them** (rule 12). |
+| NOT FOUND | rate limits, error body shape, `parcel.status` full list, webhook retry rules. Webhook has no signature: we would verify a secret token in the URL only. |
+
+### 4.2 Steadfast (official Postman doc read 2026-12-06, https://documenter.getpostman.com/view/26211192/2sAYJ1mhpk, collection "SteadFast API Documentation")
+| Item | Fact |
+|------|------|
+| Base | V (request URLs in the doc): `https://portal.packzy.com/api/v1/...` |
+| Auth | V: headers `api-key` and `secret-key`. |
+| Status | V: `GET /status_by_cid/{consignment_id}` returns `{"status":200,"delivery_status":"partial_delivered"}` (one sample). Create-order sample shows `status: "in_review"`; return-request samples show `pending`. **No status list in the doc.** |
+| Tracking | V: `GET /trackings_by_invoice/{invoice}` returns `tracking`: list with `text`, `created_at`, `status` (a number), `tracking_type`. Meaning of the numbers: NOT FOUND. |
+| Identifiers | V: create-order response has `consignment_id`, `tracking_code`, `invoice`, `cod_amount`, `status`. |
+| Other endpoints in the doc (not used) | create order, bulk order, return requests, pickup request, payments, balance, police stations, fraud check. |
+| NOT FOUND | status list and meanings, webhook (none described), rate limits, error shapes, sandbox. The page text is rendered by a script; I read the collection data behind it. |
+
+### 4.3 Pathao: NOT FOUND from official source
+The only link you sent is a third-party package. The official merchant developer page needs a login. **Needed from you:** Pathao's merchant API document (PDF or pages you can open), base URLs, the token flow, the tracking call, the status list and the webhook rule. No Pathao adapter until then.
+
+### 4.4 What I can build now
+Courier layer (base, `RAI Courier Connection`, `RAI Parcel`, normaliser, agent tools) with **RedX** and **Steadfast** adapters. Status words that the docs do not list stay unmapped and are shown as the courier's own text with `in_transit` never guessed: unknown words are kept raw and listed in open questions.
 
 ## 5. Parcel status vocabulary (rule 9, fixed)
 booked, picked_up, in_transit, out_for_delivery, delivered, failed_attempt, returned, cancelled. Mapping each courier's own words to these needs that courier's status list (section 4).
