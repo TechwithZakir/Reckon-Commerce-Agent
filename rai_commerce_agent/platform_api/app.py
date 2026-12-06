@@ -48,3 +48,11 @@ def check_app_permission() -> bool:
     if roles & {"Reckon Vendor Superuser", "System Manager", ADMIN_ROLE, USER_ROLE}:
         return True
     return any(r.startswith(("Commerce Agent Admin - ", "Commerce Agent User - ")) for r in roles)
+
+
+@frappe.whitelist()
+def vendor_companies() -> list[dict]:
+    """Companies a vendor user may switch between; empty for a shop user, who is fixed to their own."""
+    if frappe.session.user == "Guest" or not _guard._bypass():
+        return []
+    return _guard.vendor_companies()

@@ -266,6 +266,26 @@ class TestOwnerApi(IntegrationTestCase):
             self._message(conv.name, company, status="draft", text="draft for " + name)
         return conv.name
 
+    def test_dashboard_and_integrations_are_per_company_and_hide_secrets(self):
+        from rai_commerce_agent.platform_api import dashboard, integrations
+
+        self._message(self.conv_a, self.a["company"], status="received", direction="inbound", text="hi a")
+        frappe.db.commit()
+        frappe.set_user(self.a["user"])
+        a = dashboard.dashboard(days=7)
+        self.assertEqual(sum(r["customer"] for r in a["messages"]), 1)
+        self.assertEqual(len(a["messages"]), 7)
+        frappe.set_user(self.b["user"])
+        b = dashboard.dashboard(days=7)
+        self.assertEqual(sum(r["customer"] for r in b["messages"]), 0)  # shop A's message never counted for B
+        info = integrations.list_integrations()
+        self.assertTrue(info["is_admin"])
+        blob = frappe.as_json(info)
+        for secret in ("token", "app_secret", "verify"):
+            self.assertNotIn(f'"{secret}"', blob)
+        self.assertEqual(dashboard._clamp(10**6), dashboard.MAX_DAYS)
+        frappe.set_user("Administrator")
+
     def test_vendor_user_chooses_a_real_tenant_and_a_tenant_user_cannot(self):
         from rai_commerce_agent.platform_api import _guard
 

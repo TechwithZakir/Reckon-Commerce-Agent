@@ -25,6 +25,16 @@ add_to_apps_screen = [
     }
 ]
 
+app_include_css = ["/assets/rai_commerce_agent/css/rai_desk.css?v=1"]
+app_include_js = ["/assets/rai_commerce_agent/js/rai_desk.js?v=1"]
+
+# The app's older DocType modules ship code only. Their screens live in the "eCommerce Agent" sidebar
+# groups, so they stay out of the Modules menu (they remain reachable, with the same permissions).
+code_only_modules = {
+    module: ["eCommerce Agent"]
+    for module in ("Tenancy", "Channels", "Agents", "Commerce", "Fulfilment", "Billing", "Platform API")
+}
+
 # The platform owns tenant sign-up, plans and subscription; we never create tenants.
 required_apps = ["frappe", "erpnext", "reckon_saas_platform", "crm"]
 
