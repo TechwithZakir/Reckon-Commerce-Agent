@@ -17,7 +17,7 @@ from rai_commerce_agent.constants import (
     SYNC_LOG,
     TENANT_SETTINGS,
 )
-from rai_commerce_agent.platform_api import _guard
+from rai_commerce_agent.platform_api import _guard, connections
 
 WEBHOOK_PATH = "/api/method/rai_commerce_agent.channels.meta_webhook.receive"
 
@@ -102,8 +102,10 @@ def list_integrations() -> dict:
         "instagram": _pages(company, "instagram"),
         "meta_ready": meta_connect.ready(),
         "store": _store(company),
+        "shops": connections.shops_state(company),
         "ai": _ai(company),
         "is_admin": admin,
+        "is_vendor": _guard._bypass(),
     }
 
 

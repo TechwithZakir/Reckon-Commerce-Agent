@@ -52,7 +52,11 @@ _VALIDATE = "rai_commerce_agent.tenancy.scope.validate_company_document"
 doc_events = {doctype: {"validate": _VALIDATE} for doctype in TENANT_DOCTYPES}
 
 scheduler_events = {
-    "hourly": ["rai_commerce_agent.tenancy.queue_health.request_beat"],
+    "hourly": [
+        "rai_commerce_agent.tenancy.queue_health.request_beat",
+        "rai_commerce_agent.commerce.order_sync.sync_all",
+        "rai_commerce_agent.fulfilment.tracking.poll_open_parcels",
+    ],
     "daily": [
         "rai_commerce_agent.commerce.sync_log.purge_old",
         "rai_commerce_agent.agents.policy.expire_stale_actions",

@@ -22,7 +22,7 @@ import frappe
 
 from rai_commerce_agent.agents import content_check, handover, llm_gateway, locks
 from rai_commerce_agent.agents.prompts import build_system_prompt
-from rai_commerce_agent.agents.tools import registry, sales_tools  # noqa: F401  (registers the tools)
+from rai_commerce_agent.agents.tools import order_tools, registry, sales_tools  # noqa: F401  (registers the tools)
 from rai_commerce_agent.constants import (
     CONVERSATION,
     CUSTOMER_PROFILE,

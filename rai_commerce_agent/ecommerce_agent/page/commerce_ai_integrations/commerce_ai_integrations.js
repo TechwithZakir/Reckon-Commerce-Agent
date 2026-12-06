@@ -22,8 +22,28 @@
 		shopify: [__("Admin access to the Shopify shop"), __("Someone who can approve a connection for the assistant")],
 		woocommerce: [__("Admin access to the WordPress site that runs WooCommerce"), __("Someone who can create a read-only access key")],
 		bigcommerce: [__("Admin access to the BigCommerce store"), __("Someone who can create a read-only access token")],
-		courier: [__("Your courier account and the tracking access they give you"), __("Which courier you use for most parcels")],
+		redx: [__("Your RedX merchant account"), __("The RedX API token (RedX Developer API page, Request token)")],
+		steadfast: [__("Your Steadfast merchant account"), __("The Steadfast API key and secret key")],
 	};
+
+	const shopState = (c) => !c ? ["off", __("Press Connect and enter the read-only keys")] : c.state === "error" ? ["warn", c.last_error || __("Last sync failed")] : ["on", c.last_sync_at ? __("Synced {0}", [c.last_sync_at.slice(0, 16)]) : __("Connected, not synced yet")];
+	const courierState = (c) => !c ? ["off", __("Press Connect and enter your keys")] : c.last_error ? ["warn", c.last_error] : ["on", __("Connected")];
+
+	// Key forms. Keys are write-only: the page never shows a saved key, it only says one is saved.
+	const FORMS = {
+		woocommerce: { kind: "store", id: "woo", fields: [["address", __("Store address (https://...)"), "text"], ["key", __("Consumer key"), "password"], ["secret", __("Consumer secret"), "password"]],
+			help: __("In WooCommerce: Settings > Advanced > REST API > Add key, with Read access.") },
+		bigcommerce: { kind: "store", id: "bigcommerce", fields: [["address", __("Store hash"), "text"], ["secret", __("API token"), "password"]],
+			help: __("In BigCommerce: Settings > Store-level API accounts, with read-only Orders and Products.") },
+		redx: { kind: "courier", id: "redx", fields: [["api_key", __("RedX token"), "password"], ["environment", __("Environment"), "select"]],
+			help: __("RedX Developer API page: Request token. Use sandbox first if you can.") },
+		steadfast: { kind: "courier", id: "steadfast", fields: [["api_key", __("API key"), "password"], ["secret_key", __("Secret key"), "password"]],
+			help: __("From your Steadfast merchant API settings.") },
+	};
+	const MODEL_FIELDS = [["llm_provider", __("Provider"), "provider"], ["openai_compatible_base_url", __("OpenAI-compatible base URL"), "text"],
+		["small_model", __("Small model name"), "text"], ["small_input_price", __("Small: input price per million tokens"), "number"], ["small_output_price", __("Small: output price per million tokens"), "number"],
+		["large_model", __("Large model name"), "text"], ["large_input_price", __("Large: input price per million tokens"), "number"], ["large_output_price", __("Large: output price per million tokens"), "number"]];
+	const KEY_LABELS = { anthropic_api_key: "Anthropic API key", openai_api_key: "OpenAI API key", openai_compatible_api_key: "OpenAI-compatible API key" };
 
 	const TILES = [
 		{ key: "whatsapp", cat: "messaging", name: "WhatsApp", glyph: "whatsapp", color: "#16a34a", desc: __("Customers write to your WhatsApp Business number (Meta Cloud API)"),
@@ -34,10 +54,12 @@
 			state: (d) => d.instagram.connected ? ["on", d.instagram.accounts.join(", ") + " · " + __("replies coming later")] : ["off", __("Connects with your Facebook Page")] },
 		{ key: "erpnext", cat: "store", name: __("Your products"), glyph: "package", color: "#2563eb", desc: __("Items from your books, or a CSV file you upload"),
 			state: (d) => d.store.products > 0 ? ["on", __("{0} products", [d.store.products])] : ["off", __("No products yet")] },
-		{ key: "shopify", cat: "store", name: "Shopify", mark: "S", color: "#5e8e3e", desc: __("Read products and orders from a Shopify shop"), state: () => ["na", __("Not available yet")] },
-		{ key: "woocommerce", cat: "store", name: "WooCommerce", mark: "woo", color: "#7f54b3", desc: __("Read products and orders from WooCommerce"), state: () => ["na", __("Not available yet")] },
-		{ key: "bigcommerce", cat: "store", name: "BigCommerce", mark: "bc", color: "#34313f", desc: __("Read products and orders from BigCommerce"), state: () => ["na", __("Not available yet")] },
-		{ key: "courier", cat: "courier", name: __("Courier tracking"), glyph: "truck", color: "#0f766e", desc: __("Parcel status for customers who ask where their order is"), state: () => ["na", __("Not available yet")] },
+		{ key: "shopify", cat: "store", name: "Shopify", mark: "S", color: "#5e8e3e", desc: __("Read products and orders from a Shopify shop"), state: () => ["na", __("Waiting for Shopify's key method")] },
+		{ key: "woocommerce", cat: "store", name: "WooCommerce", mark: "woo", color: "#7f54b3", desc: __("Read products and orders from WooCommerce"), state: (d) => shopState(d.shops.stores.woo) },
+		{ key: "bigcommerce", cat: "store", name: "BigCommerce", mark: "bc", color: "#34313f", desc: __("Read products and orders from BigCommerce"), state: (d) => shopState(d.shops.stores.bigcommerce) },
+		{ key: "redx", cat: "courier", name: "RedX", glyph: "truck", color: "#e11d48", desc: __("Parcel status for customers who ask where their order is"), state: (d) => courierState(d.shops.couriers.redx) },
+		{ key: "steadfast", cat: "courier", name: "Steadfast", glyph: "truck", color: "#0f766e", desc: __("Parcel status for customers who ask where their order is"), state: (d) => courierState(d.shops.couriers.steadfast) },
+		{ key: "pathao", cat: "courier", name: "Pathao", glyph: "truck", color: "#dc2626", desc: __("Parcel status for customers"), state: () => ["na", __("Waiting for Pathao's API document")] },
 		{ key: "ai", cat: "ai", name: __("AI model"), glyph: "cpu", color: "#7c3aed", desc: __("The AI behind the assistant, chosen by Reckon"),
 			state: (d) => d.ai.provider ? ["on", `${d.ai.provider}${d.ai.model ? " · " + d.ai.model : ""}`] : ["off", __("Not set by Reckon yet")] },
 	];
@@ -56,6 +78,13 @@
 			this.$drawer.on("click", ".rd-scrim, .rd-close", () => this.close());
 			this.$drawer.on("click", ".rd-connect", (ev) => this.connect($(ev.currentTarget).data("kind")));
 			this.$drawer.on("click", ".rd-disconnect", (ev) => this.disconnect($(ev.currentTarget).data("channel")));
+			this.$drawer.on("click", ".rd-save", (ev) => this.saveKeys($(ev.currentTarget).data("tile")));
+			this.$drawer.on("click", ".rd-test", (ev) => this.testStore($(ev.currentTarget).data("tile")));
+			this.$drawer.on("click", ".rd-sync", (ev) => this.syncNow($(ev.currentTarget).data("tile")));
+			this.$drawer.on("click", ".rd-unlink", (ev) => this.unlink($(ev.currentTarget).data("tile")));
+			this.$drawer.on("click", ".rd-follow", (ev) => this.follow($(ev.currentTarget).data("tile")));
+			this.$drawer.on("click", ".rd-model-save", () => this.saveModels());
+			this.$drawer.on("click", ".rd-model-test", () => this.testModel());
 			this.$drawer.on("click", ".rd-copy", (ev) => { frappe.utils.copy_to_clipboard($(ev.currentTarget).data("text")); });
 		}
 
@@ -133,6 +162,11 @@
 					${row(__("Spent today"), R().money(a.spent_micro))}${row(__("Daily budget"), R().money(a.budget_micro))}</dl>
 					<p class="rd-muted">${__("Chosen and limited by Reckon. Ask your Reckon contact to change it.")}</p>`;
 			}
+			if (FORMS[t.key]) {
+				const c = FORMS[t.key].kind === "store" ? d.shops.stores[FORMS[t.key].id] : d.shops.couriers[FORMS[t.key].id];
+				return `<dl>${row(__("Connected"), c ? __("Yes") : __("No"))}${c ? row(__("Last synced"), c.last_sync_at) + row(__("Last problem"), c.last_error) : ""}${row(__("Parcels followed"), FORMS[t.key].kind === "courier" ? d.shops.parcels : "")}</dl>
+					<p class="rd-muted">${__("Read only: the assistant reads orders and parcel status. It never creates or changes an order, parcel or payment.")}</p>`;
+			}
 			return `<p>${__("This connection is not available yet. It will be read-only: the assistant will only read data, never change your shop.")}</p>`;
 		}
 
@@ -143,6 +177,98 @@
 				...list.map((x) => "- " + x), "", __("Please send the values to me by a safe channel (not in a group chat). Thank you.")].join("\n");
 			return `<div class="rd-it"><b>${__("Ask your IT person for")}</b><ul>${list.map((x) => `<li>${R().e(x)}</li>`).join("")}</ul>
 				<button class="btn btn-default btn-xs rd-copy" data-text="${R().e(msg)}">${__("Copy a message for your IT person")}</button></div>`;
+		}
+
+		input(f, kind) {
+			const [name, label, type] = f, e = R().e;
+			if (type === "select") return `<label>${e(label)}<select class="form-control input-sm" data-f="${name}"><option value="production">${__("Production")}</option><option value="sandbox">${__("Sandbox")}</option></select></label>`;
+			return `<label>${e(label)}<input class="form-control input-sm" data-f="${name}" type="${type}" autocomplete="off" placeholder="${kind ? "" : ""}"></label>`;
+		}
+
+		keyForm(t) {
+			const F = FORMS[t.key];
+			if (!F || !this.d.is_admin) return "";
+			const connected = t.state(this.d)[0] !== "off";
+			const store = F.kind === "store";
+			const follow = F.kind === "courier" && connected ? `<div class="rd-it" style="border-style:solid"><b>${__("Follow a parcel")}</b>
+				<label>${__("Tracking reference")}<input class="form-control input-sm" data-g="reference"></label>
+				${t.key === "steadfast" ? `<label>${__("Reference is a")}<select class="form-control input-sm" data-g="kind"><option value="cid">${__("Consignment id")}</option><option value="invoice">${__("Invoice")}</option></select></label>` : ""}
+				<button class="btn btn-default btn-sm rd-follow" data-tile="${t.key}">${__("Follow")}</button></div>` : "";
+			return `<div class="rd-it" style="border-style:solid"><b>${connected ? __("Replace the saved keys") : __("Connect")}</b>
+				${F.fields.map((f) => this.input(f)).join("")}
+				<p class="rd-muted" style="margin:6px 0">${R().e(F.help)} ${__("Keys are saved encrypted and never shown again.")}</p>
+				<button class="btn btn-primary btn-sm rd-save" data-tile="${t.key}">${__("Test and save")}</button>
+				${connected && store ? `<button class="btn btn-default btn-sm rd-test" data-tile="${t.key}">${__("Test connection")}</button><button class="btn btn-default btn-sm rd-sync" data-tile="${t.key}">${__("Sync now")}</button>` : ""}
+				${connected ? `<button class="btn btn-default btn-sm rd-unlink" data-tile="${t.key}">${__("Disconnect")}</button>` : ""}</div>${follow}`;
+		}
+
+		values(scope) {
+			const out = {};
+			this.$drawer.find(`[data-${scope}]`).each((i, el) => { out[$(el).data(scope)] = el.value; });
+			return out;
+		}
+
+		reload(key, message) {
+			return R().call("integrations.list_integrations").then((d) => { this.d = d; this.render(); this.open(key); if (message) this.say(message); });
+		}
+
+		saveKeys(key) {
+			const F = FORMS[key], v = this.values("f");
+			const call = F.kind === "store"
+				? R().call("connections.connect_store", { platform: F.id, address: v.address, key: v.key || "", secret: v.secret })
+				: R().call("connections.connect_courier", { courier: F.id, api_key: v.api_key, secret_key: v.secret_key || "", environment: v.environment || "production" });
+			call.then(() => this.reload(key, __("Connected"))).catch(() => {});
+		}
+
+		testStore(key) {
+			R().call("connections.test_store", { platform: FORMS[key].id }).then((r) => this.say(r.message, r.ok ? "green" : "orange"));
+		}
+
+		syncNow(key) {
+			this.say(__("Reading your store..."), "blue");
+			R().call("connections.sync_store_now", { platform: FORMS[key].id }).then((r) =>
+				this.reload(key, r.ok ? __("{0} orders, {1} products read", [r.orders, r.products]) : r.error)).catch(() => {});
+		}
+
+		unlink(key) {
+			const F = FORMS[key];
+			frappe.confirm(__("Disconnect? The saved keys are removed. Orders already read stay."), () => R().call(
+				F.kind === "store" ? "connections.disconnect_store" : "connections.disconnect_courier",
+				F.kind === "store" ? { platform: F.id } : { courier: F.id }).then(() => this.reload(key, __("Disconnected"))));
+		}
+
+		follow(key) {
+			const v = this.values("g");
+			R().call("connections.link_parcel", { courier: FORMS[key].id, reference: v.reference, kind: v.kind || "tracking" })
+				.then(() => this.reload(key, __("Following this parcel"))).catch(() => {});
+		}
+
+		// AI model settings: platform team only. Keys are write-only; a blank key keeps the saved one.
+		modelBox() {
+			if (!this.d.is_vendor) return "";
+			const m = this.model || {}, e = R().e;
+			const row = ([name, label, type]) => type === "provider"
+				? `<label>${e(label)}<select class="form-control input-sm" data-m="${name}">${["anthropic", "openai", "openai_compatible"].map((p) => `<option ${m[name] === p ? "selected" : ""}>${p}</option>`).join("")}</select></label>`
+				: `<label>${e(label)}<input class="form-control input-sm" data-m="${name}" type="${type}" step="any" value="${e(m[name] == null ? "" : m[name])}"></label>`;
+			const keys = Object.entries(KEY_LABELS).map(([k, label]) => `<label>${e(label)} ${m.keys_set && m.keys_set[k] ? `<span class="rd-muted">(${__("saved")})</span>` : ""}
+				<input class="form-control input-sm" data-k="${k}" type="password" autocomplete="off" placeholder="${__("leave blank to keep")}"></label>`).join("");
+			return `<div class="rd-it" style="border-style:solid"><b>${__("Model settings (platform team)")}</b>${MODEL_FIELDS.map(row).join("")}${keys}
+				<button class="btn btn-primary btn-sm rd-model-save">${__("Save")}</button>
+				<button class="btn btn-default btn-sm rd-model-test" data-tier="small">${__("Test connection")}</button>
+				<p class="rd-muted rd-model-result" style="margin:8px 0 0">${__("The test sends one tiny message through the gateway and is recorded in the usage ledger.")}</p></div>`;
+		}
+
+		saveModels() {
+			const values = this.values("m"), keys = this.values("k");
+			R().call("connections.save_model_settings", { values: JSON.stringify(values), keys: JSON.stringify(keys) })
+				.then((m) => { this.model = m; this.reload("ai", __("Saved")); }).catch(() => {});
+		}
+
+		testModel() {
+			const $out = this.$drawer.find(".rd-model-result").text(__("Testing..."));
+			R().call("connections.test_model", { tier: "small" }).then((r) => $out.text(r.ok
+				? __("Works. Reply: {0}. Tokens in/out: {1}/{2}. Cost: {3}", [r.reply, r.input_tokens, r.output_tokens, R().money(r.cost_micro)])
+				: r.message)).catch(() => $out.text(__("The test failed.")));
 		}
 
 		// Connect / disconnect buttons: shop admins only. Meta's windows open from here; no token reaches the browser.
@@ -225,11 +351,14 @@
 		}
 
 		open(key) {
+			if (key === "ai" && this.d.is_vendor && !this.model) {
+				return R().call("connections.model_settings").then((m) => { this.model = m; this.open(key); });
+			}
 			const t = TILES.find((x) => x.key === key), [s, text] = t.state(this.d);
 			this.$drawer.find(".rd-panel").html(`<div style="display:flex;gap:12px;align-items:center">${this.logo(t)}
 				<div style="flex:1"><h3>${R().e(t.name)}</h3><span class="rd-state ${s}"><i></i>${R().e(STATE_LABEL[s])}</span> <span class="rd-muted">${R().e(text)}</span></div>
 				<button class="btn btn-default btn-xs rd-close" aria-label="${__("Close")}">${R().icon("close", 14)}</button></div>
-				<p class="rd-muted">${R().e(t.desc)}</p>${this.details(t)}${this.connectBox(t)}${this.it(t)}`);
+				<p class="rd-muted">${R().e(t.desc)}</p>${this.details(t)}${this.connectBox(t)}${this.keyForm(t)}${t.key === "ai" ? this.modelBox() : ""}${this.it(t)}`);
 			this.$drawer.addClass("open");
 		}
 

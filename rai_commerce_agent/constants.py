@@ -39,8 +39,12 @@ QUEUE_FALLBACK = "long"
 # Phase 1.1
 STORE_CONNECTION = "RAI Store Connection"
 SYNC_LOG = "RAI Sync Log"
-STORE_PLATFORMS = ("erpnext", "shopify", "woo", "sheet")
+STORE_PLATFORMS = ("erpnext", "shopify", "woo", "bigcommerce", "sheet")
 SYNC_LOG_KEEP_DAYS = 30
+
+ORDER_SNAPSHOT = "RAI Order Snapshot"
+COURIER_CONNECTION = "RAI Courier Connection"
+PARCEL = "RAI Parcel"
 
 # ERPNext masters (Item, Item Price, Price List) have no company. On this platform they share one owner
 # field, ``rd_company``, created by Reckon Distribution and reused by Reckon Accounts so the modules agree.
@@ -62,4 +66,7 @@ TENANT_DOCTYPES = (
     SYNC_LOG,
     AGENT_ACTION,
     AGENT_POLICY,
+    ORDER_SNAPSHOT,
+    COURIER_CONNECTION,
+    PARCEL,
 )

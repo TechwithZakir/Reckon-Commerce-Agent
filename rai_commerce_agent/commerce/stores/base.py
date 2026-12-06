@@ -27,6 +27,23 @@ class StockDTO:
     qty: float
 
 
+@dataclass(frozen=True)
+class OrderDTO:
+    """One order as the shop's store reports it. Read-only: we never create or change an order (rule 12)."""
+
+    external_id: str
+    number: str
+    status: str
+    total: float | None = None
+    currency: str | None = None
+    customer_name: str | None = None
+    phone: str | None = None
+    items: tuple[tuple[str, str, float], ...] = ()  # (name, sku, qty)
+    tracking_number: str | None = None
+    courier_name: str | None = None
+    updated_at: str | None = None
+
+
 @dataclass
 class Event:
     kind: str
@@ -40,6 +57,13 @@ class StoreAdapter:
         raise NotImplementedError
 
     def pull_stock(self, since=None) -> list[StockDTO]:
+        raise NotImplementedError
+
+    def pull_orders(self, since=None) -> list[OrderDTO]:
+        raise NotImplementedError
+
+    def test_connection(self) -> None:
+        """One cheap read call. Raises StoreError with a plain message when the keys do not work."""
         raise NotImplementedError
 
     def push_order(self, order) -> str:

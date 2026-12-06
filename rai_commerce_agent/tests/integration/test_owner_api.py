@@ -27,7 +27,16 @@ from rai_commerce_agent.tests.fakes import FakeGraphClient
 from rai_commerce_agent.tests.integration.test_tenant_isolation import TENANTS, _make_tenant
 
 STAFF = {"company": TENANTS["A"]["company"], "user": "rai-leak-a-staff@example.com"}
-DOCTYPES = (AGENT_ACTION, MESSAGE, CONVERSATION, CUSTOMER_PROFILE)
+DOCTYPES = (
+    "RAI Parcel",
+    "RAI Order Snapshot",
+    "RAI Courier Connection",
+    "RAI Store Connection",
+    AGENT_ACTION,
+    MESSAGE,
+    CONVERSATION,
+    CUSTOMER_PROFILE,
+)
 
 
 def _staff_user():
@@ -74,7 +83,17 @@ class TestOwnerApi(IntegrationTestCase):
     def tearDownClass(cls):
         frappe.set_user("Administrator")
         companies = [s["company"] for s in TENANTS.values()]
-        for doctype in (*DOCTYPES, CHANNEL_CONNECTION, "RAI Agent Policy", TENANT_SETTINGS):
+        for doctype in (
+            *DOCTYPES,
+            "RAI Parcel",
+            "RAI Order Snapshot",
+            "RAI Courier Connection",
+            "RAI Store Connection",
+            "RAI Sync Log",
+            CHANNEL_CONNECTION,
+            "RAI Agent Policy",
+            TENANT_SETTINGS,
+        ):
             for name in frappe.get_all(doctype, filters={"company": ("in", companies)}, pluck="name"):
                 frappe.delete_doc(doctype, name, force=True, ignore_permissions=True)
         for user in (*[s["user"] for s in TENANTS.values()], STAFF["user"]):
@@ -407,6 +426,172 @@ class TestOwnerApi(IntegrationTestCase):
         frappe.set_user("Administrator")
         for name in ("messenger-5550001", "instagram-5550002"):
             frappe.delete_doc(CHANNEL_CONNECTION, name, force=True, ignore_permissions=True)
+
+    # -- stores, couriers, order tools, model settings -----------------------------------------------------
+
+    def _visible(self, doctype):
+        """What the signed-in user can list through Frappe's permission layer (no access counts as nothing)."""
+        try:
+            return frappe.get_list(doctype, limit_page_length=5)
+        except frappe.PermissionError:
+            return []
+
+    def _fake_store(self, orders):
+        from rai_commerce_agent.commerce.stores.http import StoreError
+
+        class Fake:
+            def test_connection(self):
+                if getattr(Fake, "refuse", False):
+                    raise StoreError("The store refused the keys.")
+
+            def pull_orders(self, since=None):
+                return orders
+
+            def pull_products(self, since=None):
+                return []
+
+            def pull_stock(self, since=None):
+                return []
+
+        return Fake
+
+    def test_store_keys_are_tested_first_admin_only_never_returned_and_per_shop(self):
+        from rai_commerce_agent.commerce.stores.base import OrderDTO
+        from rai_commerce_agent.platform_api import connections, integrations
+
+        order = OrderDTO(
+            "7", "1007", "completed", 99.5, "BDT", "Rina", "1555000", (("Shirt", "S1", 1.0),), "21A", "RedX"
+        )
+        Fake = self._fake_store([order])
+        with (
+            mock.patch.object(connections.store_factory, "build", lambda *a, **k: Fake()),
+            mock.patch("rai_commerce_agent.commerce.order_sync.factory.build", lambda *a, **k: Fake()),
+        ):
+            frappe.set_user(STAFF["user"])
+            with self.assertRaises(frappe.PermissionError):
+                connections.connect_store("woo", "https://a.example", "ck", "cs-SECRET-1")
+            frappe.set_user(self.a["user"])
+            Fake.refuse = True
+            with self.assertRaises(frappe.ValidationError):  # the store refused: nothing is saved
+                connections.connect_store("woo", "https://a.example", "ck", "cs-SECRET-1")
+            self.assertFalse(frappe.db.exists("RAI Store Connection", {"company": self.a["company"]}))
+            Fake.refuse = False
+            state = connections.connect_store("woo", "https://a.example", "ck", "cs-SECRET-1")
+            self.assertTrue(state["stores"]["woo"]["connected"])
+            self.assertNotIn("SECRET-1", frappe.as_json(integrations.list_integrations()))
+            result = connections.sync_store_now("woo")
+            self.assertTrue(result["ok"])
+            self.assertEqual(frappe.db.count("RAI Order Snapshot", {"company": self.a["company"]}), 1)
+            frappe.set_user(self.b["user"])
+            self.assertEqual(connections.shops_state(self.b["company"])["stores"], {})
+            with self.assertRaises(frappe.DoesNotExistError):  # B cannot sync or drop A's connection
+                connections.sync_store_now("woo")
+            self.assertEqual(self._visible("RAI Order Snapshot"), [])
+
+    def _snapshot(self, company, number, phone, status, total):
+        from rai_commerce_agent.commerce.order_sync import upsert_snapshot
+        from rai_commerce_agent.commerce.stores.base import OrderDTO
+
+        conn = frappe.get_doc(
+            {
+                "doctype": "RAI Store Connection",
+                "company": company,
+                "platform": "woo",
+                "base_url": "https://x.example",
+            }
+        )
+        if not frappe.db.exists("RAI Store Connection", conn.name or f"{company}-woo"):
+            conn.flags.ignore_permissions = True
+            conn.insert()
+        name = f"{company}-woo"
+        return upsert_snapshot(company, name, OrderDTO(number, number, status, total, "BDT", "X", phone))
+
+    def test_order_tools_need_the_customers_phone_and_stay_in_their_shop(self):
+        from rai_commerce_agent.agents.tools import order_tools
+        from rai_commerce_agent.agents.tools.registry import ToolContext
+
+        a_snap = self._snapshot(self.a["company"], "9001", "1555000", "shipped", 111.0)
+        self._snapshot(
+            self.b["company"], "9001", "1555000", "pending", 222.0
+        )  # same number and phone, other shop
+        self._snapshot(self.a["company"], "9002", "01999888777", "pending", 5.0)  # another customer's order
+        from rai_commerce_agent.fulfilment import tracking
+
+        tracking.link_parcel(self.a["company"], "redx", "21A", "tracking", a_snap)
+        frappe.db.set_value(
+            "RAI Parcel", {"company": self.a["company"]}, {"status": "in_transit", "raw_status": "x"}
+        )
+        ctx_a = ToolContext(self.a["company"], self.conv_a)
+        ctx_b = ToolContext(self.b["company"], self.conv_b)
+        got = order_tools.get_order_status(ctx_a, "#9001")
+        self.assertEqual((got["found"], got["total"], got["status"]), (True, 111.0, "shipped"))
+        self.assertEqual(got["parcels"][0]["status"], "in_transit")
+        self.assertNotIn("1555000", frappe.as_json(got))  # no phone number leaves the tool
+        self.assertEqual(order_tools.get_order_status(ctx_b, "9001")["total"], 222.0)
+        self.assertFalse(order_tools.get_order_status(ctx_a, "9002")["found"])  # not this customer's order
+        self.assertFalse(order_tools.get_order_status(ctx_a, "404")["found"])
+        self.assertTrue(order_tools.track_parcel(ctx_a, "21A")["found"])
+        self.assertFalse(order_tools.track_parcel(ctx_b, "21A")["found"])  # parcels are per shop too
+
+    def test_courier_keys_parcels_and_status_only_move_forward(self):
+        from rai_commerce_agent.commerce.stores.http import StoreError
+        from rai_commerce_agent.fulfilment import tracking
+        from rai_commerce_agent.fulfilment.couriers.base import CourierEvent, TrackResult
+        from rai_commerce_agent.platform_api import connections
+
+        class Fake:
+            def __init__(self, *a, **k):
+                pass
+
+            def test_connection(self):
+                pass
+
+            status = "delivered"
+
+            def track(self, ref, kind="tracking"):
+                if ref == "BAD":
+                    raise StoreError("The store refused the keys.")
+                return TrackResult(
+                    self.status, self.status, [CourierEvent(ref, self.status, self.status, "text", "t")]
+                )
+
+        with mock.patch.object(connections.courier_factory, "build", lambda *a, **k: Fake()):
+            frappe.set_user(STAFF["user"])
+            with self.assertRaises(frappe.PermissionError):
+                connections.connect_courier("redx", "TOKEN-XYZ")
+            frappe.set_user(self.a["user"])
+            state = connections.connect_courier("redx", "TOKEN-XYZ")
+            self.assertTrue(state["couriers"]["redx"]["connected"])
+            self.assertNotIn("TOKEN-XYZ", frappe.as_json(state))
+            parcel = tracking.link_parcel(self.a["company"], "redx", "21A", "tracking")
+            tracking.refresh(parcel, Fake())
+            self.assertEqual(frappe.db.get_value("RAI Parcel", parcel, "status"), "delivered")
+            Fake.status = "in_transit"  # an older word arrives later: the status must not go back
+            tracking.refresh(parcel, Fake())
+            self.assertEqual(frappe.db.get_value("RAI Parcel", parcel, "status"), "delivered")
+            bad = tracking.link_parcel(self.a["company"], "redx", "BAD", "tracking")
+            tracking.refresh(bad, Fake())
+            self.assertIn("refused", frappe.db.get_value("RAI Parcel", bad, "last_error"))
+            frappe.set_user(self.b["user"])
+            self.assertEqual(connections.shops_state(self.b["company"])["couriers"], {})
+            self.assertEqual(self._visible("RAI Parcel"), [])
+
+    def test_model_settings_are_vendor_only_and_never_show_keys(self):
+        from rai_commerce_agent.platform_api import connections
+
+        frappe.set_user(self.a["user"])
+        for call in (
+            lambda: connections.model_settings(),
+            lambda: connections.save_model_settings("{}", "{}"),
+            lambda: connections.test_model("small"),
+        ):
+            with self.assertRaises(frappe.PermissionError):
+                call()
+        frappe.set_user("Administrator")
+        shown = connections.model_settings()
+        self.assertTrue(all(isinstance(v, bool) for v in shown["keys_set"].values()))
+        with self.assertRaises(frappe.ValidationError):
+            connections.save_model_settings("{}", '{"meta_app_secret": "x"}')
 
     def test_vendor_user_chooses_a_real_tenant_and_a_tenant_user_cannot(self):
         from rai_commerce_agent.platform_api import _guard
