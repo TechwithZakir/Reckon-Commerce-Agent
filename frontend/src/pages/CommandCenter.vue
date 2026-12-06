@@ -3,6 +3,8 @@
     <h1 class="text-xl font-semibold text-gray-900">{{ __('Command Center') }}</h1>
     <p v-if="approvals.error" class="text-sm text-red-700" data-test="error">{{ approvals.error }}</p>
 
+    <SetupChecklist v-if="session.isAdmin" :status="approvals.setup" />
+
     <div v-if="c" class="grid grid-cols-2 gap-3 md:grid-cols-3">
       <KpiTile :label="__('Waiting for approval')" :value="c.pending_actions" />
       <KpiTile :label="__('Drafts waiting')" :value="c.drafts_waiting" />
@@ -42,6 +44,7 @@ import { computed, onMounted } from 'vue'
 import { Button } from 'frappe-ui'
 import ApprovalCard from '@/components/ApprovalCard.vue'
 import KpiTile from '@/components/KpiTile.vue'
+import SetupChecklist from '@/components/SetupChecklist.vue'
 import { useApprovals } from '@/stores/approvals'
 import { useSession } from '@/stores/session'
 import { formatCost, formatPercent } from '@/utils/format'

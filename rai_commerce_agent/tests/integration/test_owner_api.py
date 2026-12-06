@@ -19,7 +19,7 @@ from rai_commerce_agent.constants import (
     TENANT_SETTINGS,
     USER_ROLE,
 )
-from rai_commerce_agent.platform_api import approvals, inbox
+from rai_commerce_agent.platform_api import approvals, inbox, setup
 from rai_commerce_agent.tests.fakes import FakeGraphClient
 from rai_commerce_agent.tests.integration.test_tenant_isolation import TENANTS, _make_tenant
 
@@ -194,6 +194,30 @@ class TestOwnerApi(IntegrationTestCase):
         self.assertEqual([r.name for r in inbox.list_conversations()], [self.conv_a])
         self.assertEqual(inbox.take_over(self.conv_a)["state"], "human")
         self.assertIn("pending_actions", approvals.command_center())
+
+    def test_setup_status_is_admin_only(self):
+        for user in ("Guest", STAFF["user"]):
+            frappe.set_user(user)
+            with self.assertRaises(frappe.PermissionError):
+                setup.setup_status()
+
+    def test_setup_status_reads_only_own_company(self):
+        frappe.db.set_value(
+            TENANT_SETTINGS, self.b["company"], {"owner_phone": "+8801700000001", "return_policy": "7 days"}
+        )
+        frappe.db.set_value(TENANT_SETTINGS, self.a["company"], {"owner_phone": "", "return_policy": ""})
+        frappe.set_user(self.a["user"])
+        result = setup.setup_status()
+        flags = {i["key"]: i["done"] for i in result["items"]}
+        self.assertFalse(flags["owner_phone"])
+        self.assertFalse(flags["policies"])
+        self.assertIn("whatsapp_connected", flags)
+        self.assertEqual(result["total"], len(result["items"]))
+        self.assertEqual(result["autonomy_mode"], "shadow")
+        frappe.set_user("Administrator")
+        frappe.db.set_value(TENANT_SETTINGS, self.a["company"], {"owner_phone": "+8801700000002"})
+        frappe.set_user(self.a["user"])
+        self.assertTrue({i["key"]: i["done"] for i in setup.setup_status()["items"]}["owner_phone"])
 
     # -- isolation ----------------------------------------------------------
 

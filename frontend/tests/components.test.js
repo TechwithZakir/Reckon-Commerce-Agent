@@ -4,6 +4,7 @@ import ConversationList from '@/components/ConversationList.vue'
 import ConversationThread from '@/components/ConversationThread.vue'
 import ApprovalCard from '@/components/ApprovalCard.vue'
 import KpiTile from '@/components/KpiTile.vue'
+import SetupChecklist from '@/components/SetupChecklist.vue'
 
 const conv = (extra = {}) => ({ name: 'C1', customer_name: 'Rahim', phone: '1', state: 'ai', last_message: 'hello', has_draft: false, ...extra })
 const thread = (state = 'ai', messages = []) => ({
@@ -121,5 +122,24 @@ describe('KpiTile', () => {
     const w = mount(KpiTile, { props: { label: 'Drafts', value: 3, hint: 'x' } })
     expect(w.text()).toContain('Drafts')
     expect(w.text()).toContain('3')
+  })
+})
+
+describe('SetupChecklist', () => {
+  const item = (key, done, detail = null) => ({ key, done, detail })
+  const status = (items) => ({ items, done: items.filter((i) => i.done).length, total: items.length })
+
+  it('lists the steps, marks done ones, and names missing policies', () => {
+    const w = mount(SetupChecklist, {
+      props: { status: status([item('products_loaded', true, '12'), item('policies', false, 'delivery_policy,payment_policy')]) },
+    })
+    expect(w.find('[data-test=setup-products_loaded]').attributes('data-done')).toBe('true')
+    expect(w.find('[data-test=setup-policies]').attributes('data-done')).toBe('false')
+    expect(w.find('[data-test=setup-policies]').text()).toContain('delivery, payment')
+  })
+
+  it('is hidden when everything is done or nothing was loaded', () => {
+    expect(mount(SetupChecklist, { props: { status: status([item('budget', true)]) } }).find('[data-test=setup]').exists()).toBe(false)
+    expect(mount(SetupChecklist, { props: { status: null } }).find('[data-test=setup]').exists()).toBe(false)
   })
 })

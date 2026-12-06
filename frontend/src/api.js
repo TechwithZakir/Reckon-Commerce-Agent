@@ -2,6 +2,7 @@ import { call } from 'frappe-ui'
 
 const INBOX = 'rai_commerce_agent.platform_api.inbox.'
 const APPROVALS = 'rai_commerce_agent.platform_api.approvals.'
+const SETUP = 'rai_commerce_agent.platform_api.setup.'
 
 // Thin wrappers over the 1.3a methods. The company is never sent: the server takes it from the session.
 export const api = {
@@ -18,4 +19,5 @@ export const api = {
   rejectAction: (name) => call(APPROVALS + 'reject_action', { name }),
   editAction: (name, payload) => call(APPROVALS + 'edit_action', { name, payload }),
   bulkApproveLowRisk: () => call(APPROVALS + 'bulk_approve_low_risk'),
+  setupStatus: () => call(SETUP + 'setup_status'),
 }

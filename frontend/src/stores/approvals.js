@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import { api } from '@/api'
 
 export const useApprovals = defineStore('approvals', {
-  state: () => ({ center: null, actions: [], error: null, bulkResult: null }),
+  state: () => ({ setup: null, center: null, actions: [], error: null, bulkResult: null }),
   getters: {
     lowRiskCount: (s) => s.actions.filter((a) => a.risk === 'low').length,
   },
@@ -20,12 +20,20 @@ export const useApprovals = defineStore('approvals', {
       const data = await this.run(() => api.commandCenter())
       if (data) this.center = data
     },
+    async loadSetup() {
+      // Only admins may read it; for anyone else the card simply does not appear.
+      try {
+        this.setup = await api.setupStatus()
+      } catch {
+        this.setup = null
+      }
+    },
     async loadActions() {
       const rows = await this.run(() => api.listPendingActions())
       if (rows) this.actions = rows
     },
     async load() {
-      await Promise.all([this.loadCenter(), this.loadActions()])
+      await Promise.all([this.loadCenter(), this.loadActions(), this.loadSetup()])
     },
     async decide(fn) {
       const result = await this.run(fn)

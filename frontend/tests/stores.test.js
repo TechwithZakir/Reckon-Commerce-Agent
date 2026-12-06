@@ -11,6 +11,7 @@ vi.mock('@/api', () => ({
     approveDraft: vi.fn(),
     rejectDraft: vi.fn(),
     commandCenter: vi.fn(),
+    setupStatus: vi.fn(),
     listPendingActions: vi.fn(),
     approveAction: vi.fn(),
     rejectAction: vi.fn(),
@@ -87,6 +88,19 @@ describe('approvals store', () => {
     const s = useApprovals()
     s.actions = [{ risk: 'low' }, { risk: 'high' }, { risk: 'low' }]
     expect(s.lowRiskCount).toBe(2)
+  })
+})
+
+describe('approvals store: setup checklist', () => {
+  it('keeps the checklist for an admin and hides it when the call is refused', async () => {
+    api.setupStatus.mockResolvedValueOnce({ items: [], done: 0, total: 0 })
+    const s = useApprovals()
+    await s.loadSetup()
+    expect(s.setup).toEqual({ items: [], done: 0, total: 0 })
+    api.setupStatus.mockRejectedValueOnce({ messages: ['Only a Commerce Agent admin can do this.'] })
+    await s.loadSetup()
+    expect(s.setup).toBeNull()
+    expect(s.error).toBeNull()
   })
 })
 
