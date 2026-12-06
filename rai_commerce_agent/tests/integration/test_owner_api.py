@@ -10,6 +10,7 @@ from unittest import mock
 import frappe
 from frappe.tests import IntegrationTestCase
 
+from rai_commerce_agent.agents import review_report
 from rai_commerce_agent.constants import (
     AGENT_ACTION,
     CHANNEL_CONNECTION,
@@ -218,6 +219,27 @@ class TestOwnerApi(IntegrationTestCase):
         frappe.db.set_value(TENANT_SETTINGS, self.a["company"], {"owner_phone": "+8801700000002"})
         frappe.set_user(self.a["user"])
         self.assertTrue({i["key"]: i["done"] for i in setup.setup_status()["items"]}["owner_phone"])
+
+    def test_review_report_counts_only_the_named_company_and_is_vendor_only(self):
+        self._message(self.conv_a, self.a["company"], status="approved", text="Tk 1200")
+        self._message(self.conv_a, self.a["company"], status="rejected", text="no figure")
+        self._message(self.conv_b, self.b["company"], status="approved", text="Tk 999")
+        self._message(self.conv_b, self.b["company"], status="approved", text="Tk 998")
+        today = frappe.utils.today()
+        report = review_report.collect(self.a["company"], today, today)
+        self.assertEqual(report["summary"]["drafts_shown"], 2)
+        self.assertEqual(report["summary"]["approval_rate_without_edit"], 0.5)
+        self.assertEqual([r["draft_text"] for r in report["spot_check"]], ["Tk 1200"])
+        other = review_report.collect(self.b["company"], today, today)
+        self.assertEqual(other["summary"]["drafts_shown"], 2)
+        for user in ("Guest", STAFF["user"], self.a["user"]):
+            frappe.set_user(user)
+            with self.assertRaises(frappe.PermissionError):
+                review_report.review_report(self.a["company"], today, today)
+        frappe.set_user("Administrator")
+        self.assertEqual(
+            review_report.review_report(self.a["company"], today, today)["company"], self.a["company"]
+        )
 
     # -- isolation ----------------------------------------------------------
 

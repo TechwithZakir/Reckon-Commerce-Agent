@@ -238,9 +238,23 @@ def _turn_inner(conv, company, provider, store, model, now) -> TurnResult:
         return _hand_over(company, conversation, "model_unavailable", "The assistant could not answer.", ctx)
 
     # A tool (request_handover) may have moved the conversation to a human: keep the reply as a draft anyway.
+    _keep_facts(ctx)
     name = _draft(company, conversation, reply.strip(), ctx.agent_run)
     publish(company, "draft_ready", {"conversation": conversation, "message": name})
     return TurnResult("draft", message=name)
+
+
+def _keep_facts(ctx) -> None:
+    """Store the tool results the reply was checked against on the run, for the review report's spot-check."""
+    if not ctx.agent_run or not ctx.facts:
+        return
+    frappe.db.set_value(
+        "RAI Agent Run",
+        ctx.agent_run,
+        "trace",
+        json.dumps(ctx.facts, ensure_ascii=False, default=str)[:20000],
+        update_modified=False,
+    )
 
 
 def _run_tool(call: dict, ctx) -> dict:

@@ -40,7 +40,9 @@ CODES = ("RAI-S-SHIRT", "RAI-S-CAP", "RAI-S-HAT", "RAI-S-SHOE")
 MODEL = "mock-small"
 
 
-class TestSalesAgent(IntegrationTestCase):
+class SalesAgentFixture(IntegrationTestCase):
+    """Seeded shops A and B, a four-item catalog and helpers. Has no tests of its own."""
+
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -160,6 +162,8 @@ class TestSalesAgent(IntegrationTestCase):
             result = runtime.run_turn(conv, provider=provider, store=store or MemoryRunStore(), model=MODEL)
         return result, provider
 
+
+class TestSalesAgent(SalesAgentFixture):
     # -- the scripted conversations ---------------------------------------------
 
     def test_scripted_conversations(self):
