@@ -64,6 +64,18 @@
   },
   {
    "type": "Link",
+   "label": "Orders",
+   "link_type": "Page",
+   "link_to": "commerce-ai-orders",
+   "icon": "truck",
+   "hidden": 0,
+   "child": 1,
+   "indent": 0,
+   "collapsible": 1,
+   "show_arrow": 0
+  },
+  {
+   "type": "Link",
    "label": "Customers",
    "link_type": "DocType",
    "link_to": "RAI Customer Profile",

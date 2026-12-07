@@ -32,6 +32,7 @@ def get_module_definition() -> dict:
             "commerce-ai-integrations",
             "commerce-ai-inbox",
             "commerce-ai-products",
+            "commerce-ai-orders",
             "commerce-ai-subscription",
             "commerce-ai-settings",
         ],

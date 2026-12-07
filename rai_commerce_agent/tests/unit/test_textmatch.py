@@ -36,3 +36,10 @@ def test_unrelated_and_empty_queries_score_zero():
 
 def test_tokens_split_on_punctuation():
     assert tokens("Blue-Shirt, XL") == ["blue", "shirt", "xl"]
+
+
+def test_mask_phone_keeps_only_the_last_three_digits():
+    from rai_commerce_agent.commerce.phones import mask_phone
+
+    assert mask_phone("+880 1711-000111") == "***111"
+    assert mask_phone("123") is None and mask_phone(None) is None and mask_phone("") is None

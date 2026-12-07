@@ -149,3 +149,41 @@ Sign in with Facebook and choose the Page you manage. The Instagram account link
 WhatsApp connected,হোয়াটসঅ্যাপ যুক্ত হয়েছে
 Disconnected,বিচ্ছিন্ন হয়েছে
 Each shop connects its own number. The number decides which shop a message belongs to.,প্রতিটি দোকান নিজের নম্বর যুক্ত করে। নম্বরই ঠিক করে বার্তাটি কোন দোকানের।
+Orders,অর্ডার
+Orders and parcels,অর্ডার ও পার্সেল
+Read from your stores and couriers. Nothing here changes an order.,আপনার স্টোর ও কুরিয়ার থেকে পড়া। এখানে কোনো অর্ডার বদলায় না।
+Parcels,পার্সেল
+Orders read,পড়া অর্ডার
+Parcels followed,অনুসরণ করা পার্সেল
+Parcels on the way,পথে থাকা পার্সেল
+Delivered,ডেলিভারি হয়েছে
+"Search number, name or tracking","নম্বর, নাম বা ট্র্যাকিং খুঁজুন"
+Any status,যেকোনো অবস্থা
+Order,অর্ডার
+Status,অবস্থা
+Total,মোট
+Customer,ক্রেতা
+Parcel,পার্সেল
+Store,স্টোর
+Courier,কুরিয়ার
+Reference,রেফারেন্স
+Last checked,সর্বশেষ যাচাই
+Not checked yet,এখনো যাচাই হয়নি
+Booked,বুক হয়েছে
+Picked up,পিকআপ হয়েছে
+In transit,পথে আছে
+Out for delivery,ডেলিভারির জন্য বের হয়েছে
+Delivery failed,ডেলিভারি ব্যর্থ
+Returned,ফেরত এসেছে
+Cancelled,বাতিল
+Refresh now,এখনই যাচাই করুন
+Checked,যাচাই হয়েছে
+Items,পণ্য
+Phone,ফোন
+Last read,সর্বশেষ পড়া
+No parcel is followed for this order.,এই অর্ডারের কোনো পার্সেল অনুসরণ করা হচ্ছে না।
+No parcels followed yet. Connect a courier in Integrations.,এখনো কোনো পার্সেল অনুসরণ হচ্ছে না। ইন্টিগ্রেশনে কুরিয়ার যুক্ত করুন।
+No store is connected yet.,এখনো কোনো স্টোর যুক্ত নয়।
+Open Integrations,ইন্টিগ্রেশন খুলুন
+Could not load.,লোড করা যায়নি।
+Order {0},অর্ডার {0}

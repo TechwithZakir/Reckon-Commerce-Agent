@@ -39,3 +39,11 @@ Run on `erpdev.reckon.tech` in the dark and the light theme, at desktop, 768 and
 6. **Subscription and team**: shows plan, status, price and paid-until; both links open the platform's pages (Team only for company admins).
 7. **Company picker** (vendor user only): choosing another shop changes every page; a shop user never sees it.
 
+### Orders screen (desk page `commerce-ai-orders`)
+1. With a store connected and synced: Orders lists the shop's orders; search by number, customer name and tracking number; the status filter narrows the list; the pager moves 20 at a time.
+2. Open a row: items, masked phone (`***123`, never the full number), parcels with the courier's own status text, last check time.
+3. As a shop admin: **Refresh now** on a parcel updates it or shows the courier's plain error; as staff the button is absent.
+4. Parcels tab lists followed parcels, with the order number when linked.
+5. With no store: the empty state links to Integrations.
+6. A second shop's orders never appear (switch company as a vendor user and compare).
+7. Check at 375 px and 768 px width, light and dark theme.

@@ -593,6 +593,35 @@ class TestOwnerApi(IntegrationTestCase):
         with self.assertRaises(frappe.ValidationError):
             connections.save_model_settings("{}", '{"meta_app_secret": "x"}')
 
+    def test_orders_screen_is_per_shop_masks_phones_and_only_admins_refresh(self):
+        from rai_commerce_agent.fulfilment import tracking
+        from rai_commerce_agent.platform_api import orders
+
+        a_snap = self._snapshot(self.a["company"], "7001", "+8801711000111", "shipped", 10.0)
+        self._snapshot(
+            self.b["company"], "7001", "+8801711000111", "pending", 20.0
+        )  # same number, other shop
+        parcel = tracking.link_parcel(self.a["company"], "redx", "21A", "tracking", a_snap)
+        frappe.set_user(self.a["user"])
+        rows = orders.list_orders()
+        self.assertEqual([(r["number"], r["total"]) for r in rows], [("7001", 10.0)])
+        self.assertEqual(rows[0]["phone"], "***111")
+        self.assertNotIn("8801711000111", frappe.as_json([rows, orders.order_detail(a_snap)]))
+        self.assertEqual(orders.count_orders(), 1)
+        self.assertEqual(orders.count_orders(q="nothing-matches"), 0)
+        self.assertEqual(orders.overview()["parcels"], 1)
+        self.assertEqual([p["reference"] for p in orders.list_parcels()], ["21A"])
+        frappe.set_user(self.b["user"])
+        self.assertEqual([r["total"] for r in orders.list_orders()], [20.0])
+        self.assertEqual(orders.list_parcels(), [])
+        with self.assertRaises(frappe.DoesNotExistError):  # B cannot open A's order or refresh A's parcel
+            orders.order_detail(a_snap)
+        with self.assertRaises(frappe.DoesNotExistError):
+            orders.refresh_parcel(parcel)
+        frappe.set_user(STAFF["user"])
+        with self.assertRaises(frappe.PermissionError):  # staff may read, not refresh
+            orders.refresh_parcel(parcel)
+
     def test_vendor_user_chooses_a_real_tenant_and_a_tenant_user_cannot(self):
         from rai_commerce_agent.platform_api import _guard
 

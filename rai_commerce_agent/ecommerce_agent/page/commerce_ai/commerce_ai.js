@@ -72,6 +72,7 @@
 					<a href="/desk/commerce-ai-inbox">${R_.icon("inbox")}${__("Inbox")}</a>
 					<a href="/desk/commerce-ai-dashboard">${R_.icon("chart")}${__("Dashboard")}</a>
 					<a href="/desk/commerce-ai-products">${R_.icon("package")}${__("Products")}</a>
+					<a href="/desk/commerce-ai-orders">${R_.icon("truck")}${__("Orders")}</a>
 					<a href="/desk/commerce-ai-integrations">${R_.icon("plug")}${__("Integrations")}</a>
 					<a href="/desk/commerce-ai-subscription">${R_.icon("users")}${__("Subscription and team")}</a>
 					<a href="/desk/commerce-ai-settings">${R_.icon("settings")}${__("Settings")}</a>
