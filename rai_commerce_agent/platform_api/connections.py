@@ -137,21 +137,31 @@ def disconnect_store(platform: str) -> dict:
 
 @frappe.whitelist(methods=["POST"])
 def connect_courier(
-    courier: str, api_key: str, secret_key: str = "", environment: str = "production"
+    courier: str,
+    api_key: str,
+    secret_key: str = "",
+    environment: str = "production",
+    account_email: str = "",
+    account_password: str = "",
 ) -> dict:
     company = _guard.admin()
     if courier not in courier_factory.COURIERS:
         frappe.throw(_("This courier cannot be connected yet."))
     api_key = _text(api_key, _("Key or token"))
-    secret_key = _text(secret_key, _("Secret key"), required=courier == "steadfast")
+    secret_key = _text(secret_key, _("Secret key"), required=courier in ("steadfast", "pathao"))
+    email = _text(account_email, _("Account email"), required=courier == "pathao")
+    password = _text(account_password, _("Account password"), required=courier == "pathao")
     try:
-        courier_factory.build(courier, api_key, secret_key, environment).test_connection()
+        courier_factory.build(
+            courier, api_key, secret_key, environment, email=email, password=password
+        ).test_connection()
     except StoreError as exc:
         frappe.throw(str(exc))
     name = frappe.db.get_value(COURIER_CONNECTION, {"company": company, "courier": courier})
     doc = frappe.get_doc(COURIER_CONNECTION, name) if name else frappe.new_doc(COURIER_CONNECTION)
     doc.company, doc.courier, doc.environment = company, courier, environment
     doc.api_key, doc.secret_key = api_key, secret_key
+    doc.account_email, doc.account_password = email, password
     doc.last_error = None
     doc.last_checked_at = frappe.utils.now_datetime()
     doc.flags.ignore_permissions = True

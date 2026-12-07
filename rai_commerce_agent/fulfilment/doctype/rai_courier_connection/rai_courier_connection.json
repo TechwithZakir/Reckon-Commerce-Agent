@@ -11,6 +11,8 @@
   "environment",
   "api_key",
   "secret_key",
+  "account_email",
+  "account_password",
   "last_checked_at",
   "last_error"
  ],
@@ -51,6 +53,18 @@
    "fieldtype": "Password",
    "label": "Secret Key",
    "description": "Never returned by any API."
+  },
+  {
+   "fieldname": "account_email",
+   "fieldtype": "Password",
+   "label": "Account Email",
+   "description": "Pathao only. Never returned by any API."
+  },
+  {
+   "fieldname": "account_password",
+   "fieldtype": "Password",
+   "label": "Account Password",
+   "description": "Pathao only. Never returned by any API."
   },
   {
    "fieldname": "last_checked_at",

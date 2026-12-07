@@ -71,6 +71,8 @@ def _adapter(company: str, courier: str):
         doc.get_password("api_key", raise_exception=False) or "",
         doc.get_password("secret_key", raise_exception=False) or "",
         doc.environment or "production",
+        email=doc.get_password("account_email", raise_exception=False) or "",
+        password=doc.get_password("account_password", raise_exception=False) or "",
     )
 
 
@@ -105,9 +107,16 @@ def poll_open_parcels() -> None:
         order_by="checked_at asc",
         limit_page_length=POLL_LIMIT,
     )
+    adapters: dict = {}  # one adapter (and one login) per shop and courier for the whole run
     for name in rows:
         try:
-            refresh(name)
+            key = tuple(frappe.db.get_value(PARCEL, name, ["company", "courier"]))
+            if key not in adapters:
+                try:
+                    adapters[key] = _adapter(*key)
+                except StoreError:
+                    adapters[key] = None
+            refresh(name, adapters[key])
             frappe.db.commit()
         except Exception:
             frappe.db.rollback()

@@ -22,6 +22,7 @@
 		shopify: [__("Admin access to the Shopify shop and its Dev Dashboard"), __("An app with read access to products, inventory and orders, installed on the store: its Client ID and secret")],
 		woocommerce: [__("Admin access to the WordPress site that runs WooCommerce"), __("Someone who can create a read-only access key")],
 		bigcommerce: [__("Admin access to the BigCommerce store"), __("Someone who can create a read-only access token")],
+		pathao: [__("Your Pathao merchant account email and password"), __("The Pathao client id and client secret (merchant.pathao.com developer API page)")],
 		redx: [__("Your RedX merchant account"), __("The RedX API token (RedX Developer API page, Request token)")],
 		steadfast: [__("Your Steadfast merchant account"), __("The Steadfast API key and secret key")],
 	};
@@ -39,6 +40,8 @@
 			help: __("In BigCommerce: Settings > Store-level API accounts, with read-only Orders and Products.") },
 		redx: { kind: "courier", id: "redx", fields: [["api_key", __("RedX token"), "password"], ["environment", __("Environment"), "select"]],
 			help: __("RedX Developer API page: Request token. Use sandbox first if you can.") },
+		pathao: { kind: "courier", id: "pathao", fields: [["api_key", __("Client ID"), "text"], ["secret_key", __("Client secret"), "password"], ["account_email", __("Your Pathao email"), "text"], ["account_password", __("Your Pathao password"), "password"]],
+			help: __("Limited and unofficial: parcels show Pathao's own answer as text. Your email and password are saved encrypted and used only to sign in to Pathao.") },
 		steadfast: { kind: "courier", id: "steadfast", fields: [["api_key", __("API key"), "password"], ["secret_key", __("Secret key"), "password"]],
 			help: __("From your Steadfast merchant API settings.") },
 	};
@@ -61,7 +64,7 @@
 		{ key: "bigcommerce", cat: "store", name: "BigCommerce", mark: "bc", color: "#34313f", desc: __("Read products and orders from BigCommerce"), state: (d) => shopState(d.shops.stores.bigcommerce) },
 		{ key: "redx", cat: "courier", name: "RedX", glyph: "truck", color: "#e11d48", desc: __("Parcel status for customers who ask where their order is"), state: (d) => courierState(d.shops.couriers.redx) },
 		{ key: "steadfast", cat: "courier", name: "Steadfast", glyph: "truck", color: "#0f766e", desc: __("Parcel status for customers who ask where their order is"), state: (d) => courierState(d.shops.couriers.steadfast) },
-		{ key: "pathao", cat: "courier", name: "Pathao", glyph: "truck", color: "#dc2626", desc: __("Parcel status for customers"), state: () => ["na", __("Waiting for Pathao's API document")] },
+		{ key: "pathao", cat: "courier", name: "Pathao", glyph: "truck", color: "#dc2626", desc: __("Parcel status for customers (limited: Pathao's own status text, unofficial)"), state: (d) => courierState(d.shops.couriers.pathao) },
 		{ key: "ai", cat: "ai", name: __("AI model"), glyph: "cpu", color: "#7c3aed", desc: __("The AI behind the assistant, chosen by Reckon"),
 			state: (d) => d.ai.provider ? ["on", `${d.ai.provider}${d.ai.model ? " · " + d.ai.model : ""}`] : ["off", __("Not set by Reckon yet")] },
 	];
@@ -218,7 +221,7 @@
 			const F = FORMS[key], v = this.values("f");
 			const call = F.kind === "store"
 				? R().call("connections.connect_store", { platform: F.id, address: v.address, key: v.key || "", secret: v.secret })
-				: R().call("connections.connect_courier", { courier: F.id, api_key: v.api_key, secret_key: v.secret_key || "", environment: v.environment || "production" });
+				: R().call("connections.connect_courier", { courier: F.id, api_key: v.api_key, secret_key: v.secret_key || "", environment: v.environment || "production", account_email: v.account_email || "", account_password: v.account_password || "" });
 			call.then(() => this.reload(key, __("Connected"))).catch(() => {});
 		}
 
