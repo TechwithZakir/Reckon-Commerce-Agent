@@ -92,6 +92,8 @@ Rule (SDD section 9): adapters use only the courier's own merchant API document;
 ### 4.3 Pathao: NOT FOUND from official source
 The only link you sent is a third-party package. The official merchant developer page needs a login. **Needed from you:** Pathao's merchant API document (PDF or pages you can open), base URLs, the token flow, the tracking call, the status list and the webhook rule. No Pathao adapter until then.
 
+**Read 2026-12-07 (third-party, NOT official):** the Medium article on the `kejubayer/pathao-api-integration` Laravel package. It names only: base URL `https://api-hermes.pathao.com`; token issued from client id, client secret, merchant username and password (the exact endpoint and body are not shown); a webhook payload sample with `consignment_id`, `merchant_order_id`, `event` (`order.created` shown), `delivery_fee`, `store_id`, `updated_at`, `timestamp`. It does **not** give the tracking endpoint path, the response fields, the status values, or the webhook signature rule, so an adapter cannot be written from it. It also needs the merchant's account password, which we would not store. The official merchant page (`merchant.pathao.com/courier/developer-api`) shows no text without a login.
+
 ### 4.4 What I can build now
 Courier layer (base, `RAI Courier Connection`, `RAI Parcel`, normaliser, agent tools) with **RedX** and **Steadfast** adapters. Status words that the docs do not list stay unmapped and are shown as the courier's own text with `in_transit` never guessed: unknown words are kept raw and listed in open questions.
 
