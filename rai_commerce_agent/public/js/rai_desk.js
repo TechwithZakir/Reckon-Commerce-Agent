@@ -21,24 +21,8 @@ window.rai_desk = (() => {
 	const icon = (name, size = 20) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor"
 		stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ICONS.chat}</svg>`;
 
-	// A vendor user (Administrator, platform staff) has no shop of their own and picks one.
-	const company = () => localStorage.getItem("rai_company") || undefined;
-	const call = (method, args = {}) =>
-		frappe.xcall("rai_commerce_agent.platform_api." + method, company() ? { ...args, company: company() } : args);
-
-	// Company picker for vendor users; empty string for a shop user.
-	function picker(companies) {
-		if (!companies || !companies.length) return "";
-		const current = companies.some((c) => c.name === company()) ? company() : companies[0].name;
-		return `<select class="form-control input-xs rd-company" style="width:auto;display:inline-block">${companies.map((c) =>
-			`<option value="${e(c.name)}" ${c.name === current ? "selected" : ""}>${e(c.company_name)}</option>`).join("")}</select>`;
-	}
-	function bindPicker($root, reload) {
-		$root.on("change", ".rd-company", function () {
-			localStorage.setItem("rai_company", this.value);
-			reload();
-		});
-	}
+	// The company always comes from the session: a shop user's own, or a platform user's default Company.
+	const call = (method, args = {}) => frappe.xcall("rai_commerce_agent.platform_api." + method, args);
 	const money = (micro) => (Number(micro || 0) / 1e6).toFixed(2);
-	return { e, icon, call, picker, bindPicker, money, ICONS };
+	return { e, icon, call, money, ICONS };
 })();

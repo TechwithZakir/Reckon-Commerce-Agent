@@ -1,17 +1,7 @@
 import { call as rawCall } from 'frappe-ui'
 
-// A vendor user has no company of their own and picks one; the server checks it against real tenants.
-// A tenant user never sends it (the server ignores it for them).
-const chosen = () => {
-  const list = window.companies || []
-  if (!list.length) return ''
-  const saved = localStorage.getItem('rai_company')
-  return list.some((c) => c.name === saved) ? saved : window.company || ''
-}
-const call = (method, params = {}) => {
-  const company = chosen()
-  return rawCall(method, company ? { ...params, company } : params)
-}
+// The company always comes from the session (a shop's own, or a platform user's default Company).
+const call = (method, params = {}) => rawCall(method, params)
 
 const INBOX = 'rai_commerce_agent.platform_api.inbox.'
 const APPROVALS = 'rai_commerce_agent.platform_api.approvals.'

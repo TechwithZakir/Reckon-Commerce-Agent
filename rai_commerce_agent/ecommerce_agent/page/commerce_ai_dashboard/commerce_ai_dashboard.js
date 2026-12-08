@@ -18,7 +18,6 @@
 			this.days = 30;
 			this.$root = $('<div class="rd"></div>').appendTo(page.main);
 			this.$tip = $('<div class="rd-tip"></div>').appendTo(document.body);
-			R().bindPicker(this.$root, () => this.load());
 			this.$root.on("click", "[data-days]", (ev) => { this.days = Number($(ev.currentTarget).data("days")); this.load(); });
 			this.$root.on("mousemove", "[data-tip]", (ev) => this.$tip.text($(ev.currentTarget).data("tip")).css({ display: "block", left: ev.clientX + 12, top: ev.clientY + 12 }));
 			this.$root.on("mouseleave", "[data-tip]", () => this.$tip.hide());
@@ -27,11 +26,9 @@
 		async load() {
 			this.$root.css("opacity", 0.6);
 			try {
-				const [companies, d] = await Promise.all([
-					frappe.xcall("rai_commerce_agent.platform_api.app.vendor_companies").catch(() => []),
+				const [d] = await Promise.all([
 					R().call("dashboard.dashboard", { days: this.days }),
 				]);
-				this.companies = companies;
 				this.data = d;
 				this.render();
 			} catch (err) {
@@ -51,7 +48,7 @@
 			let out = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${__("Chart")}">`;
 			(max < 2 ? [0, 1] : [0, 0.5, 1]).forEach((f) => {
 				const y = T + (H - B - T) * (1 - f);
-				out += `<line x1="${L}" x2="${W}" y1="${y}" y2="${y}" stroke="${this.color("--rd-line")}"/><text x="0" y="${y + 3}">${Math.round(max * f)}</text>`;
+				out += `<line x1="${L}" x2="${W}" y1="${y}" y2="${y}" stroke="${this.color("--rd-grid")}"/><text x="0" y="${y + 3}">${Math.round(max * f)}</text>`;
 			});
 			rows.forEach((r, i) => {
 				let y = H - B;
@@ -78,7 +75,7 @@
 			const rate = d.approval_rate == null ? "-" : Math.round(d.approval_rate * 100) + "%";
 			this.$root.html(`
 				<div class="rd-hero"><div><h2>${__("How your assistant is doing")}</h2>
-					<p>${__("Last {0} days.", [d.days])} ${R().picker(this.companies)}</p></div>
+					<p>${__("Last {0} days.", [d.days])}</p></div>
 					<div class="rd-seg" role="group" aria-label="${__("Period")}">${[7, 30, 90].map((n) =>
 						`<button data-days="${n}" class="${n === d.days ? "on" : ""}">${__("{0} days", [n])}</button>`).join("")}</div></div>
 				<div class="rd-kpis">

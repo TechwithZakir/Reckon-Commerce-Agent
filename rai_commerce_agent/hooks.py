@@ -25,8 +25,8 @@ add_to_apps_screen = [
     }
 ]
 
-app_include_css = ["/assets/rai_commerce_agent/css/rai_desk.css?v=1"]
-app_include_js = ["/assets/rai_commerce_agent/js/rai_desk.js?v=1"]
+app_include_css = ["/assets/rai_commerce_agent/css/rai_desk.css?v=20261208c"]
+app_include_js = ["/assets/rai_commerce_agent/js/rai_desk.js?v=20261208c"]
 
 # The app's older DocType modules ship code only. Their screens live in the "eCommerce Agent" sidebar
 # groups, so they stay out of the Modules menu (they remain reachable, with the same permissions).

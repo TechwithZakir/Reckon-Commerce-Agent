@@ -76,7 +76,6 @@
 			this.q = "";
 			this.$root = $('<div class="rd"></div>').appendTo(page.main);
 			this.$drawer = $('<div class="rd-drawer"><div class="rd-scrim"></div><div class="rd-panel"></div></div>').appendTo(document.body);
-			R().bindPicker(this.$root, () => this.load());
 			this.$root.on("click", "[data-cat]", (ev) => { this.cat = $(ev.currentTarget).data("cat"); this.render(); });
 			this.$root.on("input", ".rd-q", frappe.utils.debounce((ev) => { this.q = ev.target.value.toLowerCase(); this.renderTiles(); }, 150));
 			this.$root.on("click", "[data-tile]", (ev) => this.open($(ev.currentTarget).data("tile")));
@@ -87,6 +86,7 @@
 			this.$drawer.on("click", ".rd-test", (ev) => this.testStore($(ev.currentTarget).data("tile")));
 			this.$drawer.on("click", ".rd-sync", (ev) => this.syncNow($(ev.currentTarget).data("tile")));
 			this.$drawer.on("click", ".rd-unlink", (ev) => this.unlink($(ev.currentTarget).data("tile")));
+			this.$drawer.on("click", ".rd-webhook", () => this.webhook());
 			this.$drawer.on("click", ".rd-follow", (ev) => this.follow($(ev.currentTarget).data("tile")));
 			this.$drawer.on("click", ".rd-model-save", () => this.saveModels());
 			this.$drawer.on("click", ".rd-model-test", () => this.testModel());
@@ -95,11 +95,9 @@
 
 		async load() {
 			try {
-				const [companies, d] = await Promise.all([
-					frappe.xcall("rai_commerce_agent.platform_api.app.vendor_companies").catch(() => []),
+				const [d] = await Promise.all([
 					R().call("integrations.list_integrations"),
 				]);
-				this.companies = companies;
 				this.d = d;
 				this.render();
 				this.report();
@@ -121,7 +119,7 @@
 			const count = (s) => states.filter((x) => x === s).length;
 			this.$root.html(`
 				<div class="rd-hero"><div><h2>${__("Connections")}</h2>
-					<p>${__("Where customers reach you and where your products come from.")} ${R().picker(this.companies)}</p></div>
+					<p>${__("Where customers reach you and where your products come from.")}</p></div>
 					<div class="rd-stats"><div class="rd-stat"><b>${count("on")}</b><span>${__("Connected")}</span></div>
 						<div class="rd-stat ${count("warn") ? "warn" : ""}"><b>${count("warn")}</b><span>${__("Need attention")}</span></div>
 						<div class="rd-stat"><b>${count("na")}</b><span>${__("Coming later")}</span></div></div></div>
@@ -187,7 +185,7 @@
 		input(f, kind) {
 			const [name, label, type] = f, e = R().e;
 			if (type === "select") return `<label>${e(label)}<select class="form-control input-sm" data-f="${name}"><option value="production">${__("Production")}</option><option value="sandbox">${__("Sandbox")}</option></select></label>`;
-			return `<label>${e(label)}<input class="form-control input-sm" data-f="${name}" type="${type}" autocomplete="off" placeholder="${kind ? "" : ""}"></label>`;
+			return `<label>${e(label)}<input class="form-control input-sm" data-f="${name}" type="${type}" autocomplete="${type === "password" ? "new-password" : "off"}" data-lpignore="true" data-1p-ignore></label>`;
 		}
 
 		keyForm(t) {
@@ -199,7 +197,10 @@
 				<label>${__("Tracking reference")}<input class="form-control input-sm" data-g="reference"></label>
 				${t.key === "steadfast" ? `<label>${__("Reference is a")}<select class="form-control input-sm" data-g="kind"><option value="cid">${__("Consignment id")}</option><option value="invoice">${__("Invoice")}</option></select></label>` : ""}
 				<button class="btn btn-default btn-sm rd-follow" data-tile="${t.key}">${__("Follow")}</button></div>` : "";
-			return `<div class="rd-it" style="border-style:solid"><b>${connected ? __("Replace the saved keys") : __("Connect")}</b>
+			const hook = t.key === "redx" && connected ? `<div class="rd-it" style="border-style:solid"><b>${__("Status updates from RedX")}</b>
+				<p class="rd-muted">${this.d.shops.couriers.redx.webhook_set ? __("A callback address is set. Make a new one to replace it.") : __("RedX can tell us when a parcel changes. Make an address and paste it in the RedX developer page.")}</p>
+				<button class="btn btn-default btn-sm rd-webhook">${this.d.shops.couriers.redx.webhook_set ? __("Make a new address") : __("Make callback address")}</button><div class="rd-webhook-box" style="margin-top:8px"></div></div>` : "";
+			return `${hook}<div class="rd-it" style="border-style:solid"><b>${connected ? __("Replace the saved keys") : __("Connect")}</b>
 				${F.fields.map((f) => this.input(f)).join("")}
 				<p class="rd-muted" style="margin:6px 0">${R().e(F.help)} ${__("Keys are saved encrypted and never shown again.")}</p>
 				<button class="btn btn-primary btn-sm rd-save" data-tile="${t.key}">${__("Test and save")}</button>
@@ -241,6 +242,17 @@
 				F.kind === "store" ? "connections.disconnect_store" : "connections.disconnect_courier",
 				F.kind === "store" ? { platform: F.id } : { courier: F.id }).then(() => this.reload(key, __("Disconnected"))));
 		}
+
+		webhook() {
+			R().call("connections.create_redx_webhook").then((r) => {
+				this.$drawer.find(".rd-webhook-box").html(`<p class="rd-muted">${__("Paste this address in the RedX developer page as your callback URL. It is shown only once.")}</p>
+					<input class="form-control input-sm" readonly value="${R().e(r.url)}" onclick="this.select()">
+					<button class="btn btn-default btn-xs rd-copy" data-text="${R().e(r.url)}" style="margin-top:6px">${__("Copy")}</button>`);
+				this.reload_state();
+			}).catch(() => {});
+		}
+
+		reload_state() { return R().call("integrations.list_integrations").then((d) => { this.d = d; this.renderTiles(); }); }
 
 		follow(key) {
 			const v = this.values("g");

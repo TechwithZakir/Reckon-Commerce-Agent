@@ -22,7 +22,6 @@
 			this.start = 0;
 			this.$root = $('<div class="rd"></div>').appendTo(page.main);
 			this.$drawer = $('<div class="rd-drawer"><div class="rd-scrim"></div><div class="rd-panel"></div></div>').appendTo(document.body);
-			R().bindPicker(this.$root, () => this.load());
 			this.$root.on("click", "[data-tab]", (ev) => { this.tab = $(ev.currentTarget).data("tab"); this.start = 0; this.render(); });
 			this.$root.on("input", ".rd-q", frappe.utils.debounce((ev) => { this.q = ev.target.value.trim(); this.start = 0; this.fetch(); }, 250));
 			this.$root.on("change", ".rd-status", (ev) => { this.status = ev.target.value; this.start = 0; this.fetch(); });
@@ -35,11 +34,9 @@
 		async load() {
 			this.$root.css("opacity", 0.6);
 			try {
-				const [companies, o] = await Promise.all([
-					frappe.xcall("rai_commerce_agent.platform_api.app.vendor_companies").catch(() => []),
+				const [o] = await Promise.all([
 					R().call("orders.overview"),
 				]);
-				this.companies = companies;
 				this.o = o;
 				this.render();
 			} catch (err) {
@@ -54,7 +51,7 @@
 			const sync = o.stores.length ? o.stores.map((s) => `${e(s.platform)}: ${s.sync_state === "error" ? e(s.last_error || __("failed")) : e((s.last_sync_at || __("not synced yet")).slice(0, 16))}`).join(" · ") : "";
 			this.$root.html(`
 				<div class="rd-hero"><div><h2>${__("Orders and parcels")}</h2>
-					<p>${__("Read from your stores and couriers. Nothing here changes an order.")} ${R().picker(this.companies)}</p>
+					<p>${__("Read from your stores and couriers. Nothing here changes an order.")}</p>
 					${sync ? `<p class="rd-muted">${sync}</p>` : ""}</div>
 					<div class="rd-seg" role="group">${[["orders", __("Orders")], ["parcels", __("Parcels")]].map(([k, l]) => `<button data-tab="${k}" class="${k === this.tab ? "on" : ""}">${l}</button>`).join("")}</div></div>
 				<div class="rd-kpis">${kpi(__("Orders read"), o.orders)}${kpi(__("Parcels followed"), o.parcels)}${kpi(__("Parcels on the way"), o.parcels_open)}${kpi(__("Delivered"), o.parcels_delivered)}</div>

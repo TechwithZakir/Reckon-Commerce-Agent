@@ -25,18 +25,15 @@
 		constructor(page) {
 			this.page = page;
 			this.$root = $('<div class="rd"></div>').appendTo(page.main);
-			R().bindPicker(this.$root, () => this.load());
 			this.$root.on("click", "[data-act]", (ev) => this.decide(ev));
 		}
 
 		async load() {
-			const [companies, center, info, actions] = await Promise.all([
-				frappe.xcall("rai_commerce_agent.platform_api.app.vendor_companies").catch(() => []),
+			const [center, info, actions] = await Promise.all([
 				R().call("approvals.command_center").catch((err) => ({ error: err })),
 				R().call("integrations.list_integrations").catch(() => null),
 				R().call("approvals.list_pending_actions").catch(() => []),
 			]);
-			this.companies = companies;
 			this.center = center;
 			this.admin = Boolean(info && info.is_admin);
 			this.actions = actions || [];
@@ -52,7 +49,7 @@
 			const todo = s ? s.items.filter((i) => !i.done) : [];
 			this.$root.html(`
 				<div class="rd-hero"><div><h2>${__("Your shop assistant")}</h2>
-					<p>${__("What needs you now, and the way to everything else.")} ${R_.picker(this.companies)}</p></div>
+					<p>${__("What needs you now, and the way to everything else.")}</p></div>
 					<div class="rd-stats">
 						${stat(__("Waiting for approval"), c.pending_actions, "commerce-ai", c.pending_actions > 0)}
 						${stat(__("Drafts waiting"), c.drafts_waiting, "commerce-ai-inbox", c.drafts_waiting > 0)}

@@ -13,16 +13,13 @@
 	class View {
 		constructor(page) {
 			this.$root = $('<div class="rd"></div>').appendTo(page.main);
-			R().bindPicker(this.$root, () => this.load());
 		}
 
 		async load() {
 			try {
-				const [companies, d] = await Promise.all([
-					frappe.xcall("rai_commerce_agent.platform_api.app.vendor_companies"),
+				const [d] = await Promise.all([
 					R().call("subscription.subscription_info"),
 				]);
-				this.companies = companies;
 				this.render(d);
 			} catch (err) {
 				this.$root.html(`<div class="rd-note">${__("You do not have access to the Commerce Agent.")}</div>`);
@@ -41,7 +38,7 @@
 				<span class="rd-tile-body"><b>${e(title)}</b><span>${e(text)}</span></span></a>`;
 			this.$root.html(`
 				<div class="rd-hero"><div><h2>${__("Subscription and team")}</h2>
-					<p>${__("Your plan, payments and people are managed on your Reckon account.")} ${R().picker(this.companies)}</p></div></div>
+					<p>${__("Your plan, payments and people are managed on your Reckon account.")}</p></div></div>
 				<div class="rd-card"><h3>${__("Your plan")}</h3>${plan}</div>
 				<div class="rd-tiles">
 					${tile(d.subscription_url, "file", __("Subscription and payment"), __("Plans, invoices and paying by card"))}

@@ -32,7 +32,6 @@ def get_boot() -> dict:
         "user": frappe.session.user,
         "user_fullname": frappe.utils.get_fullname(frappe.session.user),
         "company": company,
-        "companies": _guard.vendor_companies() if _guard._bypass() else [],
         "company_name": frappe.db.get_value("Company", company, "company_name") or company,
         "is_admin": _guard.is_admin(company),
         "lang": frappe.local.lang,
