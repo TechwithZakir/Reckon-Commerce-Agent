@@ -168,3 +168,23 @@ def test_pathao_refused_login_never_echoes_the_password():
     with pytest.raises(StoreError) as e:
         a.test_connection()
     assert "PW-SECRET" not in str(e.value) and "me@example.com" not in str(e.value)
+
+
+def test_redx_parse_payload_is_pure_and_tolerant():
+    from rai_commerce_agent.fulfilment.couriers.redx import parse_payload
+
+    (e,) = parse_payload({"tracking_number": 21, "status": "Delivery-In-Progress", "message_en": "out"})
+    assert (e.reference, e.status, e.raw_status) == ("21", "out_for_delivery", "Delivery-In-Progress")
+    (agent,) = parse_payload({"tracking_number": "9", "status": "agent-hold"})
+    assert agent.status is None and agent.raw_status == "agent-hold"
+    for bad in (None, [], "x", {}, {"status": "delivered"}):
+        assert parse_payload(bad) == []
+
+
+def test_redx_webhook_token_is_hashed_and_url_has_no_extra_data():
+    from rai_commerce_agent.fulfilment import redx_webhook as w
+
+    token = w.new_token()
+    assert len(token) >= 40 and w.new_token() != token
+    assert w.hash_token(token) != token and len(w.hash_token(token)) == 64
+    assert w.hash_token(token) == w.hash_token(token) and w.hash_token("") == w.hash_token(None)

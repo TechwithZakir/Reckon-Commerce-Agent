@@ -13,6 +13,7 @@
   "secret_key",
   "account_email",
   "account_password",
+  "webhook_token_hash",
   "last_checked_at",
   "last_error"
  ],
@@ -65,6 +66,14 @@
    "fieldtype": "Password",
    "label": "Account Password",
    "description": "Pathao only. Never returned by any API."
+  },
+  {
+   "fieldname": "webhook_token_hash",
+   "fieldtype": "Data",
+   "label": "Webhook Token Hash",
+   "read_only": 1,
+   "hidden": 1,
+   "search_index": 1
   },
   {
    "fieldname": "last_checked_at",

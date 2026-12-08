@@ -57,16 +57,20 @@ class RedXAdapter(CourierAdapter):
         return TrackResult(raw, self.normalise(raw), events)
 
     def parse_webhook(self, headers, body) -> list[CourierEvent]:
-        data = json.loads(body) if isinstance(body, (str, bytes)) else body
-        if not isinstance(data, dict) or not data.get("tracking_number"):
-            return []
-        raw = data.get("status")
-        return [
-            CourierEvent(
-                str(data["tracking_number"]),
-                raw,
-                self.normalise(raw),
-                data.get("message_en"),
-                data.get("timestamp"),
-            )
-        ]
+        return parse_payload(json.loads(body) if isinstance(body, (str, bytes)) else body)
+
+
+def parse_payload(data) -> list[CourierEvent]:
+    """The documented RedX callback body to events. Pure."""
+    if not isinstance(data, dict) or not data.get("tracking_number"):
+        return []
+    raw = data.get("status")
+    return [
+        CourierEvent(
+            str(data["tracking_number"]),
+            raw,
+            STATUS_MAP.get((raw or "").strip().lower()),
+            data.get("message_en"),
+            data.get("timestamp"),
+        )
+    ]

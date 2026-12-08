@@ -622,6 +622,59 @@ class TestOwnerApi(IntegrationTestCase):
         with self.assertRaises(frappe.PermissionError):  # staff may read, not refresh
             orders.refresh_parcel(parcel)
 
+    def test_redx_callback_address_is_per_shop_and_events_stay_in_their_shop(self):
+        from unittest import mock as _m
+
+        from rai_commerce_agent.constants import COURIER_CONNECTION, PARCEL
+        from rai_commerce_agent.fulfilment import redx_webhook
+        from rai_commerce_agent.platform_api import connections
+        from rai_commerce_agent.tenancy.scope import insert_as_system
+
+        for t in (self.a, self.b):
+            insert_as_system(
+                frappe.get_doc(
+                    {
+                        "doctype": COURIER_CONNECTION,
+                        "company": t["company"],
+                        "courier": "redx",
+                        "api_key": "k",
+                    }
+                )
+            )
+        a_snap = self._snapshot(self.a["company"], "8001", "+8801711000111", "shipped", 10.0)
+        self._snapshot(self.b["company"], "8001", "+8801711000111", "shipped", 10.0)
+        frappe.set_user(STAFF["user"])
+        with self.assertRaises(frappe.PermissionError):
+            connections.create_redx_webhook()
+        frappe.set_user(self.a["user"])
+        url = connections.create_redx_webhook()["url"]
+        token = url.split("token=")[1]
+        self.assertFalse(
+            frappe.db.exists(COURIER_CONNECTION, {"webhook_token_hash": token})
+        )  # only the hash is stored
+        self.assertTrue(connections.shops_state()["couriers"]["redx"]["webhook_set"])
+        frappe.set_user("Guest")
+        body = json.dumps({"tracking_number": "21A", "status": "delivered", "message_en": "done"}).encode()
+        req = _m.MagicMock()
+        req.get_data.return_value = body
+        with _m.patch.object(frappe, "request", req, create=True):
+            self.assertEqual(redx_webhook.receive(token="nope" * 8).status_code, 403)
+            # 21A is on shop A's own order only after it is linked or carries that tracking number
+            self.assertEqual(redx_webhook.receive(token=token).status_code, 200)
+        self.assertFalse(frappe.db.exists(PARCEL, {"reference": "21A"}))  # no order carries it: ignored
+        frappe.db.set_value("RAI Order Snapshot", a_snap, "tracking_number", "21A")
+        with _m.patch.object(frappe, "request", req, create=True):
+            redx_webhook.receive(token=token)
+            req.get_data.return_value = json.dumps(
+                {"tracking_number": "21A", "status": "delivery-in-progress"}
+            ).encode()
+            redx_webhook.receive(token=token)  # a late, older word cannot undo delivered
+        rows = frappe.get_all(
+            PARCEL, filters={"reference": "21A"}, fields=["company", "status", "raw_status"]
+        )
+        self.assertEqual([r.company for r in rows], [self.a["company"]])  # shop B never got a parcel
+        self.assertEqual(rows[0].status, "delivered")
+
     def test_vendor_user_chooses_a_real_tenant_and_a_tenant_user_cannot(self):
         from rai_commerce_agent.platform_api import _guard
 

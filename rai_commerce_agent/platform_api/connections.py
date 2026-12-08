@@ -54,13 +54,14 @@ def shops_state(company: str) -> dict:
         r.courier: {
             "connected": True,
             "environment": r.environment,
+            "webhook_set": bool(r.webhook_token_hash),
             "last_checked_at": str(r.last_checked_at) if r.last_checked_at else None,
             "last_error": r.last_error,
         }
         for r in frappe.get_all(
             COURIER_CONNECTION,
             filters={"company": company},
-            fields=["courier", "environment", "last_checked_at", "last_error"],
+            fields=["courier", "environment", "webhook_token_hash", "last_checked_at", "last_error"],
         )
     }
     return {"stores": stores, "couriers": couriers, "parcels": frappe.db.count(PARCEL, {"company": company})}
@@ -168,6 +169,21 @@ def connect_courier(
     doc.save() if name else doc.insert()
     frappe.db.commit()
     return shops_state(company)
+
+
+@frappe.whitelist(methods=["POST"])
+def create_redx_webhook() -> dict:
+    """Make (or replace) this shop's RedX callback address. The address is shown once; only its hash is kept."""
+    from rai_commerce_agent.fulfilment import redx_webhook
+
+    company = _guard.admin()
+    name = frappe.db.get_value(COURIER_CONNECTION, {"company": company, "courier": "redx"})
+    if not name:
+        frappe.throw(_("Connect RedX first."), frappe.DoesNotExistError)
+    token = redx_webhook.new_token()
+    frappe.db.set_value(COURIER_CONNECTION, name, "webhook_token_hash", redx_webhook.hash_token(token))
+    frappe.db.commit()
+    return {"url": redx_webhook.callback_url(token)}
 
 
 @frappe.whitelist(methods=["POST"])

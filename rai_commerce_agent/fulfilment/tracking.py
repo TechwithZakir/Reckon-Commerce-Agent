@@ -121,3 +121,29 @@ def poll_open_parcels() -> None:
         except Exception:
             frappe.db.rollback()
             frappe.log_error(title="RAI parcel refresh failed")
+
+
+def apply_event(company: str, courier: str, event) -> bool:
+    """Apply one courier event (a webhook) to this shop's parcel. Safe to repeat and to receive out of order:
+    the status only moves forward. A parcel that is not followed yet is created only when one of the shop's
+    own synced orders carries that tracking number. Returns True when a parcel was found."""
+    ref = (event.reference or "").strip()
+    if not ref:
+        return False
+    name = frappe.db.get_value(PARCEL, {"company": company, "courier": courier, "reference": ref})
+    if not name:
+        from rai_commerce_agent.constants import ORDER_SNAPSHOT
+
+        snap = frappe.db.get_value(ORDER_SNAPSHOT, {"company": company, "tracking_number": ref})
+        if not snap:
+            return False
+        name = link_parcel(company, courier, ref, "tracking", snap)
+    current = frappe.db.get_value(PARCEL, name, "status")
+    values = {"raw_status": event.raw_status, "checked_at": frappe.utils.now_datetime(), "last_error": None}
+    if moves_forward(current, event.status):
+        values["status"] = event.status
+    if event.text:
+        values["last_event_text"] = event.text[:300]
+        values["last_event_at"] = event.at
+    frappe.db.set_value(PARCEL, name, values)
+    return True
