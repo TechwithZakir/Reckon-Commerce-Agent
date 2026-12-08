@@ -3,13 +3,13 @@
     <div class="border-b border-outline-gray-1 p-2">
       <SearchBox :model-value="query" :placeholder="__('Search name, phone or message')" @search="(q) => $emit('search', q)" />
     </div>
-    <div class="flex gap-1 overflow-x-auto border-b border-outline-gray-1 p-2" role="tablist">
+    <div class="flex flex-wrap gap-1 border-b border-outline-gray-1 p-2" role="tablist">
       <button
         v-for="f in filters"
         :key="f.key ?? 'all'"
         role="tab"
         :data-test="`filter-${f.key ?? 'all'}`"
-        class="whitespace-nowrap rounded px-3 py-1 text-sm"
+        class="whitespace-nowrap rounded px-2 py-1 text-sm"
         :class="filter === f.key ? 'bg-surface-selected text-ink-gray-9 font-semibold' : 'text-ink-gray-7 hover:bg-surface-gray-2'"
         @click="$emit('filter', f.key)"
       >

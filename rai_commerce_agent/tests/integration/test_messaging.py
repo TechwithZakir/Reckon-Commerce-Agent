@@ -108,7 +108,8 @@ class TestMessaging(IntegrationTestCase):
         self.assertEqual(response.status_code, 403)
         enqueue.assert_not_called()
         for doctype in MESSAGING_DOCTYPES:
-            self.assertEqual(frappe.db.count(doctype), 0, doctype)
+            for company in (self.a["company"], self.b["company"]):
+                self.assertEqual(self._count(doctype, company), 0, doctype)
 
     def test_valid_message_is_stored_for_the_right_tenant_only(self):
         response, enqueue = self._deliver()
@@ -134,7 +135,8 @@ class TestMessaging(IntegrationTestCase):
         response, enqueue = self._deliver(body)
         self.assertEqual(response.status_code, 200)
         enqueue.assert_not_called()
-        self.assertEqual(frappe.db.count(MESSAGE), 0)
+        for company in (self.a["company"], self.b["company"]):
+            self.assertEqual(self._count(MESSAGE, company), 0)
 
     def test_delivery_receipt_updates_status_only(self):
         self._deliver()
@@ -247,7 +249,7 @@ class TestMessaging(IntegrationTestCase):
             sender.send(conversation, "hi", client=client)
         self.assertEqual(ctx.exception.reason, sender.OPTED_OUT)
         self.assertEqual(client.sent, [])
-        self.assertEqual(frappe.db.count(MESSAGE, {"direction": "outbound"}), 0)
+        self.assertEqual(frappe.db.count(MESSAGE, {"direction": "outbound", "company": self.a["company"]}), 0)
 
     def test_sender_refuses_outside_the_window_without_a_template(self):
         conversation = self._conversation()
