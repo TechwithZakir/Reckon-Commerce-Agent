@@ -12,14 +12,22 @@ from rai_commerce_agent.tenancy.context import get_tenant
 def company() -> str:
     if frappe.session.user == "Guest":
         frappe.throw(_("Please sign in."), frappe.PermissionError)
-    if _bypass():
-        return vendor_company()
-    return get_tenant()
+    name = vendor_company() if _bypass() else get_tenant()
+    _ensure_settings(name)
+    return name
+
+
+def _ensure_settings(name: str) -> None:
+    """A company that uses the Sales Agent gets its Commerce Settings the first time it opens a Commerce screen."""
+    if not frappe.db.exists(SETTINGS, name):
+        frappe.get_doc({"doctype": SETTINGS, "company": name}).insert(ignore_permissions=True)
 
 
 def vendor_companies() -> list[dict]:
-    """Companies a vendor administrator may look at: those with Commerce settings."""
-    names = frappe.get_all(SETTINGS, pluck="company")
+    """Companies a vendor administrator may look at: those with Commerce or Sales Agent settings."""
+    names = set(frappe.get_all(SETTINGS, pluck="company"))
+    if frappe.db.exists("DocType", "Sales Agent Settings"):
+        names |= set(frappe.get_all("Sales Agent Settings", pluck="name"))
     return [
         {"name": n, "company_name": frappe.db.get_value("Company", n, "company_name") or n}
         for n in sorted(names)
