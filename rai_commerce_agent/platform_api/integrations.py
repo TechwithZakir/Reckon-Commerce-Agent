@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import frappe
 
-from rai_commerce_agent.constants import OWNER_FIELD, SYNC_LOG, TENANT_SETTINGS
+from rai_commerce_agent.constants import OWNER_FIELD, SETTINGS, SYNC_LOG
 from rai_commerce_agent.platform_api import _guard, connections
 
 
@@ -18,7 +18,7 @@ def _store(company: str) -> dict:
     )
     return {
         "products": frappe.db.count("Item", {OWNER_FIELD: company, "disabled": 0, "rai_ai_sellable": 1}),
-        "price_list": frappe.db.get_value(TENANT_SETTINGS, company, "selling_price_list"),
+        "price_list": frappe.db.get_value(SETTINGS, company, "selling_price_list"),
         "last_sync": (
             {**last[0], "started_at": str(last[0].started_at) if last[0].started_at else None}
             if last

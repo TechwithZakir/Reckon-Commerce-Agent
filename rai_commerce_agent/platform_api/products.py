@@ -14,9 +14,7 @@ from rai_commerce_agent.commerce import catalog
 from rai_commerce_agent.commerce.importer import import_products, require_text
 from rai_commerce_agent.constants import OWNER_FIELD, SYNC_LOG
 from rai_commerce_agent.platform_api import _guard
-from rai_commerce_agent.platform_api._paging import PAGE
-from rai_commerce_agent.platform_api._paging import like as _like
-from rai_commerce_agent.platform_api._paging import page as _page
+from rai_commerce_agent.platform_api._util import PAGE, _like, _page
 from rai_commerce_agent.tenancy.context import tenant_context
 
 MAX_CSV_BYTES = 2 * 1024 * 1024
