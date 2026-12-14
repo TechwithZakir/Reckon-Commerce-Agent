@@ -1,4 +1,4 @@
-"""Builds the read-only adapter for one RAI Store Connection."""
+"""Builds the read-only adapter for one Commerce Store Connection."""
 
 from __future__ import annotations
 
@@ -12,10 +12,10 @@ LIVE_PLATFORMS = (
 
 
 def shopify_version() -> str:
-    """The Admin API version, kept in RAI Platform Settings (never in code)."""
+    """The Admin API version, kept in Commerce Platform Settings (never in code)."""
     import frappe
 
-    return (frappe.db.get_single_value("RAI Platform Settings", "shopify_api_version") or "").strip()
+    return (frappe.db.get_single_value("Commerce Platform Settings", "shopify_api_version") or "").strip()
 
 
 def build(

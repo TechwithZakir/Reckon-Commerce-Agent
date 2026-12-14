@@ -1,7 +1,7 @@
-"""Store, courier and AI-model connections for the Integrations page. Read-only toward the shop's systems.
+"""Store and courier connections for the Stores and couriers page. Read-only toward the shop's systems.
 
 Keys are write-only: they are tested, saved encrypted, and never returned. Shop admins manage their own shop's
-keys (the company comes from the session). The AI model settings are vendor-only.
+keys (the company comes from the session).
 """
 
 from __future__ import annotations
@@ -15,7 +15,6 @@ from rai_commerce_agent.commerce.stores.http import StoreError
 from rai_commerce_agent.constants import (
     COURIER_CONNECTION,
     PARCEL,
-    PLATFORM_SETTINGS,
     STORE_CONNECTION,
 )
 from rai_commerce_agent.fulfilment import tracking
@@ -207,84 +206,3 @@ def link_parcel(courier: str, reference: str, kind: str = "tracking") -> dict:
     tracking.refresh(name)
     frappe.db.commit()
     return shops_state(company)
-
-
-# -- AI models (vendor only) -------------------------------------------------------------------------------
-
-MODEL_FIELDS = (
-    "llm_provider",
-    "openai_compatible_base_url",
-    "small_model",
-    "small_input_price",
-    "small_output_price",
-    "large_model",
-    "large_input_price",
-    "large_output_price",
-)
-KEY_FIELDS = ("anthropic_api_key", "openai_api_key", "openai_compatible_api_key")
-
-
-def _vendor_only() -> None:
-    if not _guard._bypass():
-        frappe.throw(_("Only the platform team can change AI model settings."), frappe.PermissionError)
-
-
-@frappe.whitelist()
-def model_settings() -> dict:
-    _vendor_only()
-    doc = frappe.get_single(PLATFORM_SETTINGS)
-    out = {f: doc.get(f) for f in MODEL_FIELDS}
-    out["keys_set"] = {k: bool(doc.get_password(k, raise_exception=False)) for k in KEY_FIELDS}
-    return out
-
-
-@frappe.whitelist(methods=["POST"])
-def save_model_settings(values: str | dict, keys: str | dict | None = None) -> dict:
-    _vendor_only()
-    values = frappe.parse_json(values) or {}
-    keys = frappe.parse_json(keys) or {}
-    unknown = sorted((set(values) - set(MODEL_FIELDS)) | (set(keys) - set(KEY_FIELDS)))
-    if unknown:
-        frappe.throw(_("These settings cannot be changed here: {0}").format(", ".join(unknown)))
-    if values.get("llm_provider") not in (None, "anthropic", "openai", "openai_compatible"):
-        frappe.throw(_("Unknown provider."))
-    doc = frappe.get_single(PLATFORM_SETTINGS)
-    for field, value in values.items():
-        doc.set(field, value)
-    for field, value in keys.items():
-        if isinstance(value, str) and value.strip():  # blank means "keep the saved key"
-            doc.set(field, value.strip())
-    doc.flags.ignore_permissions = True
-    doc.save()
-    frappe.db.commit()
-    return model_settings()
-
-
-@frappe.whitelist(methods=["POST"])
-def test_model(tier: str = "small") -> dict:
-    """One tiny prompt through the gateway (the only caller of models), recorded in the usage ledger."""
-    _vendor_only()
-    from rai_commerce_agent.agents import llm_gateway
-    from rai_commerce_agent.agents.llm_gateway import GatewayError
-
-    company = _guard.vendor_company()
-    try:
-        result = llm_gateway.complete(
-            company,
-            "connection_test",
-            [{"role": "user", "content": "Reply with the single word: ok"}],
-            tier=tier,
-            max_tokens=16,
-        )
-    except GatewayError as exc:
-        return {"ok": False, "message": str(exc)}
-    except Exception as exc:
-        frappe.log_error(title="RAI model test failed")
-        return {"ok": False, "message": _("The provider call failed ({0}).").format(type(exc).__name__)}
-    return {
-        "ok": True,
-        "reply": (result.text or "")[:200],
-        "input_tokens": result.input_tokens,
-        "output_tokens": result.output_tokens,
-        "cost_micro": result.cost_micro,
-    }

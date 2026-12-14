@@ -1,8 +1,5 @@
 Tenancy
-Channels
-Agents
 Commerce
 Fulfilment
-Billing
 Platform API
 eCommerce Agent

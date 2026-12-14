@@ -5,7 +5,7 @@ from __future__ import annotations
 import frappe
 from frappe import _
 
-from rai_commerce_agent.constants import ADMIN_ROLE, TENANT_SETTINGS, USER_ROLE
+from rai_commerce_agent.constants import ADMIN_ROLE, MANAGER_ROLE, SETTINGS, USER_ROLE
 from rai_commerce_agent.tenancy.context import get_tenant
 
 
@@ -18,8 +18,8 @@ def company() -> str:
 
 
 def vendor_companies() -> list[dict]:
-    """Companies a vendor administrator may look at: those with Commerce Agent settings."""
-    names = frappe.get_all(TENANT_SETTINGS, pluck="company")
+    """Companies a vendor administrator may look at: those with Commerce settings."""
+    names = frappe.get_all(SETTINGS, pluck="company")
     return [
         {"name": n, "company_name": frappe.db.get_value("Company", n, "company_name") or n}
         for n in sorted(names)
@@ -59,11 +59,11 @@ def is_admin(company_name: str) -> bool:
 
 def is_staff(company_name: str) -> bool:
     roles = set(frappe.get_roles())
-    return is_admin(company_name) or USER_ROLE in roles or f"Commerce Agent User - {company_name}" in roles
+    return is_admin(company_name) or bool({MANAGER_ROLE, USER_ROLE} & roles)
 
 
 def staff() -> str:
-    """The caller's company, after checking they may work the inbox."""
+    """The caller's company, after checking they may use the Sales Agent (and so the Commerce screens)."""
     name = company()
     if not is_staff(name):
         frappe.throw(_("You do not have access to the Commerce Agent."), frappe.PermissionError)
@@ -71,7 +71,7 @@ def staff() -> str:
 
 
 def admin() -> str:
-    """The caller's company, after checking they are a Commerce Agent admin."""
+    """The caller's company, after checking they are a Sales Agent admin."""
     name = company()
     if not is_admin(name):
         frappe.throw(_("Only a Commerce Agent admin can do this."), frappe.PermissionError)

@@ -8,8 +8,8 @@ from frappe.tests import IntegrationTestCase
 
 from rai_commerce_agent.commerce import catalog
 from rai_commerce_agent.commerce.importer import import_products
-from rai_commerce_agent.constants import OWNER_FIELD, SYNC_LOG, TENANT_SETTINGS
-from rai_commerce_agent.platform_api import app
+from rai_commerce_agent.constants import OWNER_FIELD, SETTINGS, SYNC_LOG
+from rai_commerce_agent.platform_api import products as app
 from rai_commerce_agent.tenancy.context import tenant_context
 from rai_commerce_agent.tests.integration.test_tenant_isolation import TENANTS, _make_tenant
 
@@ -52,7 +52,7 @@ class TestCatalog(IntegrationTestCase):
                         OWNER_FIELD: company,
                     }
                 ).insert(ignore_permissions=True)
-            frappe.db.set_value(TENANT_SETTINGS, company, "selling_price_list", name)
+            frappe.db.set_value(SETTINGS, company, "selling_price_list", name)
             cls.lists[company] = name
         frappe.db.commit()
         cls.report = import_products(cls.a, CSV_A)
@@ -78,7 +78,7 @@ class TestCatalog(IntegrationTestCase):
             frappe.delete_doc(SYNC_LOG, name, force=True, ignore_permissions=True)
         for name in cls.lists.values():
             if frappe.db.exists("Price List", name):
-                frappe.db.set_value(TENANT_SETTINGS, {"selling_price_list": name}, "selling_price_list", None)
+                frappe.db.set_value(SETTINGS, {"selling_price_list": name}, "selling_price_list", None)
                 frappe.delete_doc("Price List", name, force=True, ignore_permissions=True)
         frappe.db.commit()
         super().tearDownClass()
@@ -131,11 +131,11 @@ class TestCatalog(IntegrationTestCase):
             frappe.db.set_value("Item", "RAI-T-CAP", "rai_ai_sellable", 1)
 
     def test_import_without_a_price_list_rejects_every_row(self):
-        frappe.db.set_value(TENANT_SETTINGS, self.b, "selling_price_list", None)
+        frappe.db.set_value(SETTINGS, self.b, "selling_price_list", None)
         try:
             report = import_products(self.b, "item_code,item_name,price\nRAI-T-NEW,New,1\n")
         finally:
-            frappe.db.set_value(TENANT_SETTINGS, self.b, "selling_price_list", self.lists[self.b])
+            frappe.db.set_value(SETTINGS, self.b, "selling_price_list", self.lists[self.b])
         self.assertEqual((report.created, report.rejected), (0, 1))
         self.assertFalse(frappe.db.exists("Item", "RAI-T-NEW"))
 

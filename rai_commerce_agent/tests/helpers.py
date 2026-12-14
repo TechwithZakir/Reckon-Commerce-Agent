@@ -11,7 +11,7 @@ def settings_for_company(company: str | None = None) -> dict:
     from reckon_saas_platform.tenant_security import guard_api_company
 
     tenant = guard_api_company(company=company)
-    return frappe.get_doc("RAI Tenant Settings", tenant.company).as_dict()
+    return frappe.get_doc("Commerce Settings", tenant.company).as_dict()
 
 
 @frappe.whitelist()
