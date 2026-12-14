@@ -6,7 +6,7 @@ Product name: "Reckon AI - Commerce Agent". Since owner decision 2026-12-14 it i
 1. Tenant = ERPNext Company. Every Commerce DocType has a mandatory `company` field. Isolation uses permission_query_conditions and has_permission hooks and the tenant helpers. No query without a company filter. Every feature ships with a two-tenant leak test.
 2. DocType prefix `Commerce `. Custom fields on ERPNext doctypes use the prefix `rai_`. Never use the `RSA ` prefix (reckon_sales_agent) or the retired `RAI ` prefix for new DocTypes.
 3. This app never calls a model or an embedding API. AI runs only in the Sales Agent's providers (its adapters and usage meter).
-4. This app never sends a customer message. Sending, opt-out, the 24-hour window and templates belong to the Sales Agent's conversation module.
+4. This app never sends a customer message. Sending, opt-out, the 24-hour window and templates belong to the Sales Agent's conversation module. Commerce has no inbox of its own: every customer conversation is handled in the single Sales Agent inbox, `/desk/sales-agent/conversation-inboxes` (owner decision 2026-12-14).
 5. Approval is the Sales Agent's policy (`agents/policy.py`, `agents/approvals.py`). Order answers are `sensitive` data skills: always a draft for approval.
 6. Live facts (price, stock, order, parcel) reach the assistant only through the data skills this app registers (`assistant_skills.py`, hook `sales_agent_data_skills`), read from the database, filtered by Company and by the verified contact's phone. Never from retrieved text. If retrieval and a skill disagree, the skill wins.
 7. A skill is read-only, closed in arguments (`extra=forbid`), and exposes no phone, name, key or cost.
