@@ -25,7 +25,7 @@ FORBIDDEN = {
 }
 # Everyone except platform_api itself and www (the web page entry points) must not import platform_api.
 NOBODY_IMPORTS = "platform_api"
-WEB_ENTRY_LAYERS = {"platform_api", "www", "integration_data"}
+WEB_ENTRY_LAYERS = {"platform_api", "www", ""}  # "" = top-level modules such as integration_data.py
 # agents reach these layers only from agents/tools/.
 AGENT_TOOLS_ONLY = {"commerce", "fulfilment"}
 
