@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from rai_commerce_agent.constants import MODULE_KEY, MODULE_LABEL, TENANT_DOCTYPES
 
-DESK_PAGES = ["commerce-orders", "commerce-products", "commerce-stores"]
+DESK_PAGES = ["commerce-orders", "commerce-products"]
 
 
 def get_module_definition() -> dict:

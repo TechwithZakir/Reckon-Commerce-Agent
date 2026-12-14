@@ -9,8 +9,8 @@ app_license = "Proprietary"
 
 app_logo_url = "/assets/rai_commerce_agent/images/commerce-ai.svg"
 
-app_include_css = ["/assets/rai_commerce_agent/css/rai_desk.css?v=20261214a"]
-app_include_js = ["/assets/rai_commerce_agent/js/rai_desk.js?v=20261214a"]
+app_include_css = ["/assets/rai_commerce_agent/css/rai_desk.css?v=20261214b"]
+app_include_js = ["/assets/rai_commerce_agent/js/rai_desk.js?v=20261214b"]
 
 # This app ships code and DocTypes only. Its screens live in the Sales Agent sidebar, in the "Commerce Agent" group.
 code_only_modules = {
@@ -31,6 +31,10 @@ reckon_saas_modules = ["rai_commerce_agent.saas_module.get_module_definition"]
 # Plug-ins for the Sales Agent (see its hooks sales_agent_sidebar_sections and sales_agent_data_skills).
 sales_agent_sidebar_sections = ["rai_commerce_agent.sidebar.sales_agent_section"]
 sales_agent_data_skills = ["rai_commerce_agent.assistant_skills.skills"]
+sales_agent_integration_data = ["rai_commerce_agent.integration_data.overview"]
+
+# Store and courier tiles join the Sales Agent Integrations page (/desk/sales-agent/sales-channels).
+page_js = {"sales-channels": "public/js/commerce_integrations.js"}
 
 # Isolation: every tenant DocType gets the platform's row filter and record permission.
 permission_query_conditions = {doctype: TENANT_QUERY for doctype in TENANT_DOCTYPES}
