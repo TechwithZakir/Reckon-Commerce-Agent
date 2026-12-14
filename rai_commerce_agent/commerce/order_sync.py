@@ -5,7 +5,7 @@ from __future__ import annotations
 import frappe
 
 from rai_commerce_agent.commerce import sync_log
-from rai_commerce_agent.commerce.phones import digits_tail  # noqa: F401
+from rai_commerce_agent.commerce.phones import digits_tail
 from rai_commerce_agent.commerce.stores import factory
 from rai_commerce_agent.commerce.stores.base import OrderDTO
 from rai_commerce_agent.commerce.stores.http import StoreError
@@ -29,6 +29,7 @@ def upsert_snapshot(company: str, connection: str, order: OrderDTO) -> str:
         "currency": order.currency,
         "customer_name": order.customer_name,
         "phone": order.phone,
+        "phone_tail": digits_tail(order.phone),
         "items_text": items_text(order),
         "tracking_number": order.tracking_number,
         "courier_name": order.courier_name,

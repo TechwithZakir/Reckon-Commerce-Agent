@@ -5,12 +5,17 @@ from __future__ import annotations
 import frappe
 
 from rai_commerce_agent.commerce.stores.http import StoreError
-from rai_commerce_agent.constants import COURIER_CONNECTION, PARCEL
+from rai_commerce_agent.constants import COURIER_CONNECTION, ORDER_SNAPSHOT, PARCEL
 from rai_commerce_agent.fulfilment.couriers import factory
 from rai_commerce_agent.fulfilment.couriers.base import TERMINAL, moves_forward
 from rai_commerce_agent.tenancy.scope import insert_as_system
 
 POLL_LIMIT = 200
+
+
+def _order_phone_tail(order: str | None) -> str:
+    """The order's phone tail, copied onto the parcel so the support assistant can find it by phone."""
+    return (frappe.db.get_value(ORDER_SNAPSHOT, order, "phone_tail") or "") if order else ""
 
 
 def link_parcel(
@@ -26,7 +31,9 @@ def link_parcel(
     )
     if name:
         if order:
-            frappe.db.set_value(PARCEL, name, "order_snapshot", order)
+            frappe.db.set_value(
+                PARCEL, name, {"order_snapshot": order, "phone_tail": _order_phone_tail(order)}
+            )
         return name
     doc = frappe.get_doc(
         {
@@ -36,6 +43,7 @@ def link_parcel(
             "reference": reference,
             "ref_kind": kind,
             "order_snapshot": order,
+            "phone_tail": _order_phone_tail(order),
         }
     )
     return insert_as_system(doc).name
