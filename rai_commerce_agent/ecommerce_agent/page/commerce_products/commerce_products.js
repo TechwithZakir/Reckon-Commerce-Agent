@@ -3,7 +3,7 @@
 (() => {
 	frappe.pages["commerce-products"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Products and stock"), single_column: true });
-		page.add_inner_button(__("Stores and couriers"), () => frappe.set_route("commerce-stores"));
+		page.add_inner_button(__("Stores and couriers"), () => { window.location.href = "/desk/sales-agent/sales-channels"; });
 		wrapper.products = new Products(page);
 	};
 	frappe.pages["commerce-products"].on_page_show = (wrapper) => wrapper.products && wrapper.products.load();
@@ -65,7 +65,7 @@
 
 		table(rows) {
 			const e = R().e;
-			if (!rows.length) return `<div class="rd-empty">${this.q ? __("Nothing matches.") : __("No products yet. Import a CSV file or connect a store.")} <a href="/desk/commerce-stores">${__("Open Stores and couriers")}</a></div>`;
+			if (!rows.length) return `<div class="rd-empty">${this.q ? __("Nothing matches.") : __("No products yet. Import a CSV file or connect a store.")} <a href="/desk/sales-agent/sales-channels">${__("Open Stores and couriers")}</a></div>`;
 			return `<div class="rd-scroll"><table class="rd-table"><thead><tr><th>${__("Product")}</th><th>${__("Price")}</th><th>${__("Stock")}</th></tr></thead><tbody>${rows.map((r) => {
 				const [label, tone] = STOCK[r.availability] || STOCK.out_of_stock;
 				return `<tr><td><b>${e(r.item_name)}</b><br><span class="rd-muted">${e(r.item_code)}${r.item_group ? " · " + e(r.item_group) : ""}</span></td>

@@ -29,18 +29,6 @@
   },
   {
    "type": "Link",
-   "label": "Stores and couriers",
-   "link_type": "Page",
-   "link_to": "commerce-stores",
-   "icon": "store",
-   "hidden": 0,
-   "child": 0,
-   "indent": 0,
-   "collapsible": 1,
-   "show_arrow": 0
-  },
-  {
-   "type": "Link",
    "label": "Commerce settings",
    "link_type": "DocType",
    "link_to": "Commerce Platform Settings",

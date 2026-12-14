@@ -29,7 +29,6 @@ def sales_agent_section() -> dict:
         "items": [
             _link("Orders and parcels", "commerce-orders", "Page", "truck"),
             _link("Products and stock", "commerce-products", "Page", "package"),
-            _link("Stores and couriers", "commerce-stores", "Page", "store"),
             _link("Commerce settings", PLATFORM_SETTINGS, "DocType", "settings"),
         ],
     }

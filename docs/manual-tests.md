@@ -31,11 +31,11 @@ The build writes `rai_commerce_agent/public/frontend/` and `rai_commerce_agent/w
 
 ## Desk pages (Commerce Agent group in the Sales Agent menu, 2026-12-14)
 Run on `erpdev.reckon.tech` in the dark and the light theme, at desktop, 768 and 375 pixels wide. Needs `reckon_sales_agent` installed and its `sales_agent_sidebar_sections` hook reading `rai_commerce_agent.sidebar.sales_agent_section`.
-1. The Sales Agent side menu shows a **Commerce Agent** group with Orders and parcels, Products and stock, Stores and couriers and Commerce settings. Commerce settings opens only for the platform team. Each link opens its page (`commerce-orders`, `commerce-products`, `commerce-stores`). The old `commerce-ai-*` routes no longer exist.
+1. The Sales Agent side menu shows a **Commerce Agent** group with Orders and parcels, Products and stock and Commerce settings. Commerce settings opens only for the platform team. Each link opens its page (`commerce-orders`, `commerce-products`). The old `commerce-ai-*` routes no longer exist.
 2. No company dropdown anywhere; the pages follow the theme and Aura variables without a reload.
 
-### Stores and couriers (`commerce-stores`)
-1. Only WooCommerce, BigCommerce, Shopify, Your products, RedX, Steadfast and Pathao tiles appear. No WhatsApp, Messenger, Instagram or AI model tile, and no model box for the vendor.
+### Stores and couriers (Sales Agent Integrations page, `/desk/sales-agent/sales-channels`, category "Online shop")
+1. Next to the Sales Agent's own tiles, only WooCommerce, BigCommerce, Shopify, Your products, RedX, Steadfast and Pathao tiles appear. No WhatsApp, Messenger, Instagram or AI model tile, and no model box for the vendor.
 2. Each tile opens its panel; "Copy a message for your IT person" copies text. As staff (not admin) there is no key form.
 3. As admin: connect a store with read-only keys (test and save), Test connection, Sync now, Disconnect. Keys are never shown again.
 4. RedX: "Make callback address" shows the address once and has a Copy button.
