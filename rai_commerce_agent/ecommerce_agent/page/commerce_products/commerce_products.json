@@ -1,9 +1,9 @@
 {
  "doctype": "Page",
- "icon": "truck",
+ "icon": "package",
  "module": "eCommerce Agent",
- "name": "commerce-ai-orders",
- "page_name": "commerce-ai-orders",
+ "name": "commerce-products",
+ "page_name": "commerce-products",
  "roles": [
   {
    "role": "Commerce Agent Admin"
@@ -19,5 +19,5 @@
   }
  ],
  "standard": "Yes",
- "title": "Orders"
+ "title": "Products and stock"
 }

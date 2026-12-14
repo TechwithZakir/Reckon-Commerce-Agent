@@ -11,7 +11,8 @@ from rai_commerce_agent.constants import ORDER_SNAPSHOT, PARCEL, STORE_CONNECTIO
 from rai_commerce_agent.fulfilment import tracking
 from rai_commerce_agent.fulfilment.couriers.base import TERMINAL
 from rai_commerce_agent.platform_api import _guard
-from rai_commerce_agent.platform_api.inbox import _like, _page
+from rai_commerce_agent.platform_api._paging import like as _like
+from rai_commerce_agent.platform_api._paging import page as _page
 
 PAGE = 20
 PARCEL_FIELDS = [

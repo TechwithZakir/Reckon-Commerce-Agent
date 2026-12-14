@@ -121,3 +121,12 @@ a.rd-tile { text-decoration: none; min-height: 0; flex-direction: row; align-ite
 .rd-it .btn { margin: 4px 6px 0 0; }
 .rd-panel .btn-primary { background: var(--aura-grad, var(--rd-accent)); border-color: transparent; color: var(--aura-accent-ink, #fff); }
 .rd-panel input[readonly] { width: 100%; height: var(--aura-ctl-h, 34px); border-radius: var(--rd-rc); border: 1px solid var(--aura-line, var(--rd-line)); padding: 0 10px; background: var(--aura-control, var(--rd-hover)); color: var(--rd-text); }
+
+/* Small screens: toolbars stack, the search field shrinks, the drawer fills the width */
+@media (max-width: 480px) {
+	.rd-search { width: 100%; }
+	.rd-search input { width: 100%; min-width: 0; }
+	.rd-toolbar > * { max-width: 100%; }
+	.rd-panel dl, .rd-dl { grid-template-columns: 1fr; }
+	.rd-tiles { grid-template-columns: 1fr; }
+}

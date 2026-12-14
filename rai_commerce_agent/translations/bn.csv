@@ -187,3 +187,25 @@ No store is connected yet.,এখনো কোনো স্টোর যুক�
 Open Integrations,ইন্টিগ্রেশন খুলুন
 Could not load.,লোড করা যায়নি।
 Order {0},অর্ডার {0}
+Products and stock,পণ্য ও স্টক
+Stores and couriers,স্টোর ও কুরিয়ার
+Open Stores and couriers,স্টোর ও কুরিয়ার খুলুন
+Commerce settings,কমার্স সেটিংস
+Press Sync now on the store in Stores and couriers.,স্টোর ও কুরিয়ার পেজে স্টোরের পাশে এখনই সিঙ্ক চাপুন।
+No parcels followed yet. Connect a courier in Stores and couriers.,এখনও কোনো পার্সেল অনুসরণ করা হচ্ছে না। স্টোর ও কুরিয়ার পেজে একটি কুরিয়ার সংযুক্ত করুন।
+"Where your products and orders come from, and who delivers them. Read only.",আপনার পণ্য ও অর্ডার কোথা থেকে আসে এবং কে ডেলিভারি দেয়। শুধু পড়া হয়।
+Price and stock are read live. Nothing here changes your shop.,দাম ও স্টক সরাসরি পড়া হয়। এখানে কিছুই আপনার দোকান বদলায় না।
+Last sync: {0} {1} ({2}) {3},সর্বশেষ সিঙ্ক: {0} {1} ({2}) {3}
+Not synced yet,এখনও সিঙ্ক হয়নি
+Search name or code,নাম বা কোড খুঁজুন
+Import CSV,সিএসভি ইমপোর্ট
+Product,পণ্য
+Stock,স্টক
+In stock,স্টকে আছে
+Out of stock,স্টক নেই
+No stock record,স্টকের হিসাব নেই
+No products yet. Import a CSV file or connect a store.,এখনও কোনো পণ্য নেই। একটি সিএসভি ফাইল ইমপোর্ট করুন বা স্টোর সংযুক্ত করুন।
+"{0} to create, {1} to update, {2} rejected. Import now?","{0}টি তৈরি হবে, {1}টি হালনাগাদ হবে, {2}টি বাতিল। এখন ইমপোর্ট করবেন?"
+"{0} created, {1} updated","{0}টি তৈরি, {1}টি হালনাগাদ"
+Row {0},সারি {0}
+Nothing matches.,কিছু মেলেনি।

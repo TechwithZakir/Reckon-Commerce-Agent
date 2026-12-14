@@ -29,21 +29,28 @@ The build writes `rai_commerce_agent/public/frontend/` and `rai_commerce_agent/w
 | 15 | Switch the user's language to Bangla and reload | Menu, buttons and messages are in Bangla (needs native review) |
 | 16 | Phone width | One pane at a time: list, then thread with "Back to inbox"; nothing overflows sideways |
 
-## Desk pages (eCommerce Agent, 2026-12-06)
-Run on `erpdev.reckon.tech` in the dark and the light theme, at desktop, 768 and 375 pixels wide.
-1. **Home, Dashboard, Integrations, Subscription and team** open from the sidebar and look like the rest of the desk; the old modules (Tenancy, Channels, Agents, Commerce, Billing) are absent from the Modules menu and present under Advanced.
-2. **Inbox, Products, Settings** (embedded app) follow the theme and the Aura fonts; switching the theme changes them without a reload.
-3. **Dashboard** periods (7, 30, 90 days) change the numbers; a quiet shop shows zeros, not blanks.
-4. **Integrations**: each tile opens its panel; "Copy a message for your IT person" copies text; Shopify, WooCommerce, BigCommerce and Courier say "Coming later".
-5. **Connect (needs the vendor's Meta app and a test phone or Page):** as shop A admin press Connect WhatsApp; the tile turns Connected and the connection appears under Advanced, Channel connections. As shop B admin try the same number: refused. As shop A staff: no Connect button. Disconnect removes the token. Connect a test Facebook Page: Messenger and Instagram tiles show it ("replies coming later").
-6. **Subscription and team**: shows plan, status, price and paid-until; both links open the platform's pages (Team only for company admins).
-7. **Company picker** (vendor user only): choosing another shop changes every page; a shop user never sees it.
+## Desk pages (Commerce Agent group in the Sales Agent menu, 2026-12-14)
+Run on `erpdev.reckon.tech` in the dark and the light theme, at desktop, 768 and 375 pixels wide. Needs `reckon_sales_agent` installed and its `sales_agent_sidebar_sections` hook reading `rai_commerce_agent.sidebar.sales_agent_section`.
+1. The Sales Agent side menu shows a **Commerce Agent** group with Orders and parcels, Products and stock, Stores and couriers and Commerce settings. Commerce settings opens only for the platform team. Each link opens its page (`commerce-orders`, `commerce-products`, `commerce-stores`). The old `commerce-ai-*` routes no longer exist.
+2. No company dropdown anywhere; the pages follow the theme and Aura variables without a reload.
 
-### Orders screen (desk page `commerce-ai-orders`)
+### Stores and couriers (`commerce-stores`)
+1. Only WooCommerce, BigCommerce, Shopify, Your products, RedX, Steadfast and Pathao tiles appear. No WhatsApp, Messenger, Instagram or AI model tile, and no model box for the vendor.
+2. Each tile opens its panel; "Copy a message for your IT person" copies text. As staff (not admin) there is no key form.
+3. As admin: connect a store with read-only keys (test and save), Test connection, Sync now, Disconnect. Keys are never shown again.
+4. RedX: "Make callback address" shows the address once and has a Copy button.
+5. Another shop's connections never show.
+
+### Products and stock (`commerce-products`)
+1. Lists the shop's sellable products with price and In stock / Out of stock; search by name or code; the pager moves 20 at a time; last sync time shows under the title.
+2. As admin: Import CSV with a sample file shows a dry-run summary (to create, to update, rejected and the first problems); confirming imports and refreshes the list. As staff the button is absent.
+3. A second shop's products never appear.
+
+### Orders and parcels (`commerce-orders`)
 1. With a store connected and synced: Orders lists the shop's orders; search by number, customer name and tracking number; the status filter narrows the list; the pager moves 20 at a time.
 2. Open a row: items, masked phone (`***123`, never the full number), parcels with the courier's own status text, last check time.
 3. As a shop admin: **Refresh now** on a parcel updates it or shows the courier's plain error; as staff the button is absent.
 4. Parcels tab lists followed parcels, with the order number when linked.
-5. With no store: the empty state links to Integrations.
-6. A second shop's orders never appear (switch company as a vendor user and compare).
+5. With no store: the empty state links to Stores and couriers.
+6. A second shop's orders never appear.
 7. Check at 375 px and 768 px width, light and dark theme.

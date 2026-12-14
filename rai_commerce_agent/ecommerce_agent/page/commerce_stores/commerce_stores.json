@@ -1,9 +1,9 @@
 {
  "doctype": "Page",
- "icon": "plug",
+ "icon": "store",
  "module": "eCommerce Agent",
- "name": "commerce-ai-integrations",
- "page_name": "commerce-ai-integrations",
+ "name": "commerce-stores",
+ "page_name": "commerce-stores",
  "roles": [
   {
    "role": "Commerce Agent Admin"
@@ -19,5 +19,5 @@
   }
  ],
  "standard": "Yes",
- "title": "Integrations"
+ "title": "Stores and couriers"
 }

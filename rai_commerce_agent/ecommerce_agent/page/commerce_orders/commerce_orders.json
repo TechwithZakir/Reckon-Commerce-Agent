@@ -1,9 +1,9 @@
 {
  "doctype": "Page",
- "icon": "inbox",
+ "icon": "truck",
  "module": "eCommerce Agent",
- "name": "commerce-ai-inbox",
- "page_name": "commerce-ai-inbox",
+ "name": "commerce-orders",
+ "page_name": "commerce-orders",
  "roles": [
   {
    "role": "Commerce Agent Admin"
@@ -19,5 +19,5 @@
   }
  ],
  "standard": "Yes",
- "title": "Inbox"
+ "title": "Orders and parcels"
 }

@@ -1,12 +1,12 @@
 // Orders and parcels the assistant answers from. Read only: nothing here changes a shop's orders or parcels.
 // Wrapped in a closure: Desk evaluates page scripts in the global scope.
 (() => {
-	frappe.pages["commerce-ai-orders"].on_page_load = function (wrapper) {
-		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Orders"), single_column: true });
-		page.add_inner_button(__("Integrations"), () => frappe.set_route("commerce-ai-integrations"));
+	frappe.pages["commerce-orders"].on_page_load = function (wrapper) {
+		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Orders and parcels"), single_column: true });
+		page.add_inner_button(__("Stores and couriers"), () => frappe.set_route("commerce-stores"));
 		wrapper.orders = new Orders(page);
 	};
-	frappe.pages["commerce-ai-orders"].on_page_show = (wrapper) => wrapper.orders && wrapper.orders.load();
+	frappe.pages["commerce-orders"].on_page_show = (wrapper) => wrapper.orders && wrapper.orders.load();
 
 	const R = () => window.rai_desk;
 	const PAGE = 20;
@@ -90,7 +90,7 @@
 
 		orderTable(rows) {
 			const e = R().e;
-			if (!rows.length) return `<div class="rd-empty">${this.o.stores.length ? __("No orders yet. Press Sync now on the store in Integrations.") : __("No store is connected yet.")} <a href="/desk/commerce-ai-integrations">${__("Open Integrations")}</a></div>`;
+			if (!rows.length) return `<div class="rd-empty">${this.o.stores.length ? __("No orders yet. Press Sync now on the store in Stores and couriers.") : __("No store is connected yet.")} <a href="/desk/commerce-stores">${__("Open Stores and couriers")}</a></div>`;
 			return `<div class="rd-scroll"><table class="rd-table"><thead><tr><th>${__("Order")}</th><th>${__("Status")}</th><th>${__("Total")}</th><th>${__("Customer")}</th><th>${__("Parcel")}</th><th>${__("Store")}</th></tr></thead><tbody>${rows.map((r) =>
 				`<tr data-order="${e(r.name)}"><td><b>${e(r.number)}</b></td><td>${e(r.status)}</td><td>${r.total == null ? "" : e(r.total) + " " + e(r.currency || "")}</td>
 				<td>${e(r.customer_name || "")} <span class="rd-muted">${e(r.phone || "")}</span></td>
@@ -100,7 +100,7 @@
 
 		parcelTable(rows) {
 			const e = R().e;
-			if (!rows.length) return `<div class="rd-empty">${__("No parcels followed yet. Connect a courier in Integrations.")}</div>`;
+			if (!rows.length) return `<div class="rd-empty">${__("No parcels followed yet. Connect a courier in Stores and couriers.")}</div>`;
 			return `<div class="rd-scroll"><table class="rd-table"><thead><tr><th>${__("Courier")}</th><th>${__("Reference")}</th><th>${__("Order")}</th><th>${__("Status")}</th><th>${__("Last checked")}</th></tr></thead><tbody>${rows.map((p) =>
 				`<tr><td>${e(p.courier)}</td><td>${e(p.reference)}</td><td>${e(p.order_number || "")}</td>
 				<td>${e(parcelText(p))}${p.last_error ? ` <span class="rd-muted">${e(p.last_error)}</span>` : ""}</td><td>${e((p.checked_at || "").slice(0, 16))}</td></tr>`).join("")}</tbody></table></div>`;

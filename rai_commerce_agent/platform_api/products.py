@@ -1,16 +1,25 @@
-"""The shop's sellable products, for the owner's Products screen. Read-only; import is ``app.import_products_csv``."""
+"""The shop's sellable products, for the Products and stock screen. Reading is open to staff; CSV import is for admins.
+
+The company always comes from the session. Prices and stock are read live (never from stored text).
+"""
 
 from __future__ import annotations
 
+from dataclasses import asdict
+
 import frappe
+from frappe import _
 
 from rai_commerce_agent.commerce import catalog
-from rai_commerce_agent.constants import OWNER_FIELD
+from rai_commerce_agent.commerce.importer import import_products, require_text
+from rai_commerce_agent.constants import OWNER_FIELD, SYNC_LOG
 from rai_commerce_agent.platform_api import _guard
-from rai_commerce_agent.platform_api.inbox import _like, _page
+from rai_commerce_agent.platform_api._paging import PAGE
+from rai_commerce_agent.platform_api._paging import like as _like
+from rai_commerce_agent.platform_api._paging import page as _page
 from rai_commerce_agent.tenancy.context import tenant_context
 
-PAGE = 20
+MAX_CSV_BYTES = 2 * 1024 * 1024
 
 
 def _filters(company: str, q: str | None):
@@ -20,6 +29,29 @@ def _filters(company: str, q: str | None):
         return filters, None
     like = _like(q)
     return filters, [["item_name", "like", like], ["name", "like", like], ["rai_aliases", "like", like]]
+
+
+def _last_sync(company: str) -> dict | None:
+    rows = frappe.get_all(
+        SYNC_LOG,
+        filters={"company": company},
+        fields=["object", "count", "status", "started_at"],
+        order_by="started_at desc",
+        limit_page_length=1,
+    )
+    if not rows:
+        return None
+    return {**rows[0], "started_at": str(rows[0].started_at) if rows[0].started_at else None}
+
+
+@frappe.whitelist()
+def overview() -> dict:
+    company = _guard.staff()
+    return {
+        "products": frappe.db.count("Item", {OWNER_FIELD: company, "disabled": 0, "rai_ai_sellable": 1}),
+        "last_sync": _last_sync(company),
+        "is_admin": _guard.is_admin(company),
+    }
 
 
 @frappe.whitelist()
@@ -58,3 +90,15 @@ def count_products(q: str | None = None) -> int:
     company = _guard.staff()
     filters, or_filters = _filters(company, q)
     return len(frappe.get_all("Item", filters=filters, or_filters=or_filters, pluck="name"))
+
+
+@frappe.whitelist(methods=["POST"])
+def import_products_csv(csv_text: str, dry_run: int = 0) -> dict:
+    """Import products from CSV text for the caller's own company and return the validation report.
+
+    With ``dry_run`` nothing is saved: the report says what an import would do."""
+    company = _guard.admin()
+    require_text(csv_text)
+    if len(csv_text.encode("utf-8")) > MAX_CSV_BYTES:
+        frappe.throw(_("The CSV file is too large (limit 2 MB)."))
+    return asdict(import_products(company, csv_text, dry_run=bool(int(dry_run or 0))))
